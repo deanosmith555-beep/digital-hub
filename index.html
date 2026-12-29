@@ -16,23 +16,36 @@
     :root {
       color-scheme: dark only;
       --amoled: #000000;
-      --obsidian: #08090C;
-      --card: #0D1016;
-      --card-elev: #131720;
-      --border: #1C202C;
-      --border-soft: #151922;
-      --gold: #D4AF37;
-      --gold-bright: #F3D578;
-      --gold-dim: rgba(212, 175, 55, 0.14);
-      --gold-border: rgba(212, 175, 55, 0.36);
+      --shell-bg: #050708;
+      --card-bg: #080C0D;
+      --inner-bg: #040607;
+      --border-shell: #17201E;
+      --border-emerald: rgba(52, 211, 153, 0.24);
+      --border-emerald-strong: rgba(52, 211, 153, 0.40);
+      --border-gold: rgba(235, 198, 92, 0.44);
+      --border-gold-strong: rgba(245, 214, 123, 0.68);
+      --border-rose: rgba(251, 113, 133, 0.38);
+
+      --gold: #F3D578;
+      --gold-mid: #E2B948;
+      --gold-deep: #C99B2B;
+      --gold-tint: rgba(212, 175, 55, 0.12);
+      --gold-grad: linear-gradient(135deg, #F8E08E 0%, #E3BA4B 55%, #CFA02F 100%);
+
       --emerald: #34D399;
-      --emerald-dim: rgba(52, 211, 153, 0.12);
-      --emerald-border: rgba(52, 211, 153, 0.34);
+      --emerald-soft: #6EE7B7;
+      --emerald-muted: #4A8B74;
+      --emerald-tint: rgba(52, 211, 153, 0.09);
+      --emerald-pill: rgba(52, 211, 153, 0.14);
+
       --rose: #FB7185;
-      --rose-dim: rgba(251, 113, 133, 0.12);
-      --rose-border: rgba(251, 113, 133, 0.34);
-      --text: #F4F5F7;
-      --muted: #94A3B8;
+      --rose-tint: rgba(251, 113, 133, 0.11);
+
+      --text-light: #E8ECEF;
+      --text-muted: #6C8A80;
+
+      --mono: ui-monospace, "JetBrains Mono", "Fira Code", "Roboto Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     }
 
     * {
@@ -49,8 +62,8 @@
       height: 100dvh;
       overflow: hidden;
       background-color: #000000;
-      color: #F4F5F7;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: #E8ECEF;
+      font-family: var(--sans);
       font-size: 14px;
       line-height: 1.35;
       overscroll-behavior: none;
@@ -59,12 +72,17 @@
 
     button, input, textarea {
       font-family: inherit;
-      color: #F4F5F7;
+      color: #E8ECEF;
     }
 
     input::placeholder, textarea::placeholder {
-      color: #64748B;
+      color: #46655B;
       opacity: 1;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
     }
 
     /* Full-Screen Safe-Area AMOLED Frame */
@@ -86,17 +104,16 @@
       width: 100%;
       max-width: 540px;
       height: 100%;
-      background-color: #08090C;
-      border: 1px solid #1C202C;
-      border-radius: 16px;
-      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.10);
+      background-color: var(--shell-bg);
+      border: 1px solid var(--border-shell);
+      border-radius: 18px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
     }
 
-    /* Splash Screen */
+    /* 3-Second Pure AMOLED Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -106,7 +123,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
     #splashScreen.hide {
@@ -115,36 +132,35 @@
       pointer-events: none;
     }
     .splash-badge {
-      width: 66px;
-      height: 66px;
+      width: 68px;
+      height: 68px;
       border-radius: 18px;
-      background: linear-gradient(145deg, #131720, #060709);
-      border: 1px solid rgba(212, 175, 55, 0.38);
+      background-color: #090C0D;
+      border: 1px solid rgba(235, 198, 92, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 28px rgba(212, 175, 55, 0.18);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.16);
     }
     .splash-title {
       font-size: 24px;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       color: #F3D578;
-      text-shadow: 0 0 16px rgba(212, 175, 55, 0.28);
     }
     .splash-owner {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       color: #34D399;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
     }
     .splash-bar-track {
       width: 170px;
       height: 4px;
       border-radius: 999px;
-      background-color: #151922;
+      background-color: #101A17;
       overflow: hidden;
-      margin-top: 6px;
+      margin-top: 4px;
     }
     .splash-bar-fill {
       height: 100%;
@@ -158,12 +174,12 @@
       100% { width: 100%; }
     }
 
-    /* Header */
+    /* Stationary Header */
     .app-header {
       flex-shrink: 0;
-      background-color: #000000;
-      border-bottom: 1px solid #1C202C;
-      padding: 10px 14px;
+      background-color: #050708;
+      border-bottom: 1px solid #121B19;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -172,121 +188,164 @@
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 11px;
       min-width: 0;
     }
     .brand-logo {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background-color: #0D1016;
-      border: 1px solid rgba(212, 175, 55, 0.38);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: #0A0D0E;
+      border: 1px solid rgba(235, 198, 92, 0.38);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
     .brand-title {
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: 0.25px;
+      letter-spacing: 0.2px;
       color: #F3D578;
+      line-height: 1.15;
       white-space: nowrap;
     }
     .brand-sub {
-      font-size: 10px;
+      font-size: 11.5px;
       color: #34D399;
-      font-weight: 700;
-      letter-spacing: 0.4px;
+      font-weight: 500;
+      margin-top: 2px;
+      white-space: nowrap;
     }
+
+    /* Icon-Only Square Buttons */
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background-color: #0D1016;
-      border: 1px solid #1C202C;
-      color: #F3D578;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: var(--emerald-tint);
+      border: 1px solid var(--border-emerald);
+      color: #34D399;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
     .icon-btn:active { transform: scale(0.94); }
-    .icon-btn.gold { color: #F3D578; border-color: rgba(212, 175, 55, 0.38); background-color: rgba(212, 175, 55, 0.14); }
-    .icon-btn.emerald { color: #34D399; border-color: rgba(52, 211, 153, 0.36); background-color: rgba(52, 211, 153, 0.12); }
-    .icon-btn.rose { color: #FB7185; border-color: rgba(251, 113, 133, 0.36); background-color: rgba(251, 113, 133, 0.12); }
+    .icon-btn.cloud-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background-color: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      color: #34D399;
+    }
+    .icon-btn.emerald {
+      background-color: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: #34D399;
+    }
+    .icon-btn.gold {
+      background-color: rgba(212, 175, 55, 0.10);
+      border: 1px solid rgba(235, 198, 92, 0.42);
+      color: #F3D578;
+    }
+    .icon-btn.rose {
+      background-color: var(--rose-tint);
+      border: 1px solid var(--border-rose);
+      color: #FB7185;
+    }
 
-    /* KPI Strip */
+    /* Stationary 3 KPI Cards */
     .kpi-grid {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      padding: 10px 12px 8px;
-      background-color: #08090C;
+      gap: 9px;
+      padding: 12px 14px 10px;
+      background-color: #050708;
+      border-bottom: 1px solid #121B19;
     }
     .kpi-card {
-      background-color: #0D1016;
-      border: 1px solid #1C202C;
-      border-radius: 11px;
-      padding: 8px 9px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-emerald);
+      border-radius: 14px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 8px;
+    }
+    .kpi-card.gold-kpi {
+      border-color: rgba(235, 198, 92, 0.48);
+      background: linear-gradient(160deg, rgba(212, 175, 55, 0.08), #090B0B 65%);
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
     }
     .kpi-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #94A3B8;
-      text-transform: uppercase;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #34D399;
       white-space: nowrap;
+    }
+    .kpi-card.gold-kpi .kpi-label {
+      color: #F3D578;
     }
     .kpi-val {
-      font-size: 15px;
+      font-family: var(--mono);
+      font-size: 16.5px;
       font-weight: 800;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.3px;
       white-space: nowrap;
+      color: #34D399;
     }
+    .kpi-card.gold-kpi .kpi-val {
+      color: #F3D578;
+    }
+
     .text-gold { color: #F3D578; }
     .text-emerald { color: #34D399; }
     .text-rose { color: #FB7185; }
-    .text-muted { color: #94A3B8; }
-    .text-light { color: #F4F5F7; }
+    .text-muted { color: #4A8B74; }
+    .text-light { color: #E8ECEF; }
 
-    /* Navigation Tabs (Emerald Base, Metallic Gold Active) */
+    /* Stationary 3 Navigation Tabs */
     .nav-tabs {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      padding: 0 12px 8px;
-      background-color: #08090C;
-      border-bottom: 1px solid #1C202C;
+      gap: 9px;
+      padding: 10px 14px;
+      background-color: #050708;
+      border-bottom: 1px solid #121B19;
     }
     .nav-tab {
-      border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 12px;
+      height: 38px;
+      border-radius: 12px;
+      padding: 0 8px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      border: 1px solid rgba(52, 211, 153, 0.34);
-      background-color: rgba(52, 211, 153, 0.12);
+      gap: 7px;
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      background-color: #070B0B;
       color: #34D399;
       transition: all 0.15s ease;
       white-space: nowrap;
     }
     .nav-tab.active {
-      border-color: rgba(212, 175, 55, 0.48);
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.10));
+      border-color: rgba(243, 213, 120, 0.65);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.20), rgba(212, 175, 55, 0.08));
       color: #F3D578;
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.14);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.12);
     }
 
     /* Tab Panels */
@@ -296,22 +355,43 @@
       display: none;
       flex-direction: column;
       overflow: hidden;
-      background-color: #08090C;
+      background-color: #050708;
     }
     .tab-panel.active {
       display: flex;
     }
 
-    /* Sub-headers (Stationary) */
+    /* Stationary Sub-headers */
     .sub-bar {
       flex-shrink: 0;
-      padding: 9px 12px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      background-color: #08090C;
-      border-bottom: 1px solid #151922;
+      gap: 10px;
+      background-color: #050708;
+      border-bottom: 1px solid #121B19;
     }
+    .sub-bar.packs-sub {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .packs-sub-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #34D399;
+    }
+    .packs-sub-desc {
+      font-size: 11.5px;
+      color: #4A8B74;
+      margin-top: 2px;
+    }
+    .packs-sub-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
     .search-box {
       flex: 1;
       min-width: 0;
@@ -321,72 +401,91 @@
     }
     .search-box svg {
       position: absolute;
-      left: 10px;
-      color: #94A3B8;
+      left: 12px;
+      color: #4A8B74;
       pointer-events: none;
     }
     .search-input {
       width: 100%;
-      height: 34px;
-      background-color: #0D1016;
-      border: 1px solid #1C202C;
-      border-radius: 9px;
-      padding: 0 10px 0 31px;
-      color: #F4F5F7;
+      height: 38px;
+      background-color: #06090A;
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      border-radius: 11px;
+      padding: 0 12px 0 36px;
+      color: #E8ECEF;
       font-size: 13px;
       outline: none;
     }
     .search-input:focus {
-      border-color: rgba(212, 175, 55, 0.45);
+      border-color: rgba(243, 213, 120, 0.55);
     }
 
-    /* Scrollable List Area */
+    .logs-badge {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background-color: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      color: #34D399;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Scrollable List Area ONLY */
     .scroll-list {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 12px 14px;
+      padding: 12px 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      background-color: #08090C;
+      gap: 11px;
+      background-color: #040607;
     }
     .scroll-list::-webkit-scrollbar { width: 4px; }
-    .scroll-list::-webkit-scrollbar-thumb { background: #262C3B; border-radius: 99px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: #1D302A; border-radius: 99px; }
 
     /* Buttons */
     .btn {
-      height: 34px;
-      padding: 0 11px;
-      border-radius: 9px;
-      font-size: 12px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       border: 1px solid transparent;
       white-space: nowrap;
       flex-shrink: 0;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.96); }
-    .btn-gold {
-      background-color: rgba(212, 175, 55, 0.15);
-      border-color: rgba(212, 175, 55, 0.40);
+
+    .btn-gold-solid {
+      background: var(--gold-grad);
+      color: #07080A;
+      border-color: #F5DC86;
+      box-shadow: 0 2px 12px rgba(212, 175, 55, 0.20);
+    }
+    .btn-gold-outline {
+      background-color: rgba(212, 175, 55, 0.08);
+      border-color: rgba(235, 198, 92, 0.45);
       color: #F3D578;
     }
-    .btn-gold-solid {
-      background: linear-gradient(135deg, #F3D578, #D4AF37);
-      color: #050608;
-      border-color: #F3D578;
-    }
-    .btn-emerald {
-      background-color: rgba(52, 211, 153, 0.13);
-      border-color: rgba(52, 211, 153, 0.36);
-      color: #34D399;
+    .btn-emerald-outline {
+      background-color: rgba(52, 211, 153, 0.08);
+      border-color: rgba(52, 211, 153, 0.30);
+      color: #5EEAD4;
     }
     .btn-emerald-solid {
       background-color: #34D399;
@@ -394,261 +493,340 @@
       border-color: #34D399;
     }
     .btn-rose {
-      background-color: rgba(251, 113, 133, 0.13);
-      border-color: rgba(251, 113, 133, 0.38);
+      background-color: var(--rose-tint);
+      border-color: var(--border-rose);
       color: #FB7185;
     }
     .btn-dark {
-      background-color: #131720;
-      border-color: #252B3B;
-      color: #F4F5F7;
+      background-color: #0E1414;
+      border-color: #1E2C29;
+      color: #E8ECEF;
     }
 
-    /* Compact Cards */
+    /* Cards */
     .card {
-      background-color: #0D1016;
-      border: 1px solid #1C202C;
-      border-radius: 12px;
-      padding: 10px 11px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-emerald);
+      border-radius: 16px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      color: #F4F5F7;
+      gap: 11px;
     }
 
-    /* Client Card */
+    /* Client Card (Exact Screenshot Match) */
     .client-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
     }
-    .client-info {
-      min-width: 0;
+    .client-left {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .client-name {
-      font-size: 15px;
-      font-weight: 800;
-      color: #F3D578;
-      letter-spacing: 0.15px;
-      word-break: break-word;
-    }
-    .uid-row {
-      display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 8px;
+      min-width: 0;
       flex-wrap: wrap;
     }
-    .uid-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background-color: #06070A;
-      border: 1px solid #1C202C;
-      border-radius: 7px;
-      padding: 2px 6px;
-      font-size: 11px;
-      color: #94A3B8;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    .uid-copy-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 1px solid #222736;
-      background-color: #131720;
-      color: #F3D578;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-    }
-    .uid-copy-btn.copied {
-      color: #34D399;
-      border-color: rgba(52, 211, 153, 0.36);
-      background-color: rgba(52, 211, 153, 0.14);
-    }
-    .client-bal-wrap {
-      text-align: right;
-      flex-shrink: 0;
-    }
-    .client-bal-label {
-      font-size: 9px;
-      font-weight: 700;
-      color: #94A3B8;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-    .client-bal {
-      font-size: 15px;
+    .client-name {
+      font-size: 15.5px;
       font-weight: 800;
+      color: #F3D578;
+      letter-spacing: 0.1px;
       white-space: nowrap;
     }
+    .uid-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #050809;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #86EFAC;
+      cursor: pointer;
+    }
+    .uid-chip.copied {
+      border-color: #34D399;
+      background-color: rgba(52, 211, 153, 0.16);
+    }
+    .uid-chip svg {
+      color: #34D399;
+      flex-shrink: 0;
+    }
 
-    /* Single-Row Compact Client Action Bar */
+    .bal-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background-color: var(--emerald-pill);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      color: #34D399;
+    }
+    .bal-pill.due {
+      background-color: var(--rose-tint);
+      border-color: var(--border-rose);
+      color: #FB7185;
+    }
+
+    /* Compact Single-Row Client Actions */
     .client-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding-top: 7px;
-      border-top: 1px solid #151922;
+      gap: 7px;
     }
     .client-actions-left {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex: 1;
+      gap: 7px;
       min-width: 0;
+      flex: 1;
     }
     .client-actions-left .btn {
-      flex: 1;
-      height: 31px;
-      padding: 0 8px;
-      font-size: 11.5px;
+      height: 36px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 11px;
     }
     .client-actions-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .client-actions-right .icon-btn {
-      width: 31px;
-      height: 31px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
     }
 
-    /* Pack Card */
-    .pack-head {
+    /* Pack Card (Exact Screenshot Match) */
+    .pack-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
     }
+    .pack-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
     .pack-name {
-      font-size: 15px;
-      font-weight: 800;
-      color: #F3D578;
-    }
-    .pack-credits {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #34D399;
-      margin-top: 2px;
-    }
-    .pack-price {
       font-size: 16px;
       font-weight: 800;
-      color: #34D399;
-      background-color: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.34);
-      border-radius: 8px;
-      padding: 3px 9px;
+      color: #F3D578;
       white-space: nowrap;
     }
-    .pack-items {
+    .pack-credit-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--emerald-pill);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      color: #5EEAD4;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .pack-price-pill {
+      padding: 5px 12px;
+      border-radius: 12px;
+      background-color: rgba(212, 175, 55, 0.10);
+      border: 1px solid rgba(235, 198, 92, 0.45);
+      color: #F3D578;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pack-items-box {
       list-style: none;
+      background-color: var(--inner-bg);
+      border: 1px solid #131D1B;
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      padding: 6px 8px;
-      background-color: #07080B;
-      border: 1px solid #151922;
-      border-radius: 8px;
+      gap: 5px;
     }
-    .pack-items li {
-      font-size: 12px;
+    .pack-items-box li {
+      font-size: 12.5px;
       color: #E2E8F0;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .pack-items li::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background-color: #D4AF37;
-      flex-shrink: 0;
+    .pack-items-box li::before {
+      content: "•";
+      color: #CBD5E1;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1;
     }
     .pack-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .pack-actions .btn {
+      height: 36px;
+      padding: 0 14px;
+    }
+    .pack-actions .icon-btn {
+      width: 36px;
+      height: 36px;
     }
 
-    /* History Card */
-    .tx-head {
+    /* History Card (Exact Screenshot Match) */
+    .tx-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      gap: 10px;
+    }
+    .tx-left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+    .tx-id-row {
+      display: flex;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tx-id {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #34D399;
     }
     .tx-badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
     }
     .tx-badge.delivery {
-      background-color: rgba(212, 175, 55, 0.15);
-      border: 1px solid rgba(212, 175, 55, 0.38);
+      background-color: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(235, 198, 92, 0.44);
       color: #F3D578;
     }
     .tx-badge.deposit {
-      background-color: rgba(52, 211, 153, 0.13);
-      border: 1px solid rgba(52, 211, 153, 0.36);
+      background-color: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.38);
       color: #34D399;
     }
-    .tx-meta {
-      font-size: 11px;
-      color: #94A3B8;
-      margin-top: 3px;
+    .tx-client-line {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #F3D578;
+      word-break: break-word;
     }
-    .tx-body {
+    .tx-desc-line {
+      font-size: 12px;
+      font-weight: 600;
+      color: #34D399;
+    }
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .tx-amount {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tx-transition {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #34D399;
+      white-space: nowrap;
+    }
+    .tx-bottom {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background-color: #07080B;
-      border: 1px solid #151922;
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 12px;
-      color: #F4F5F7;
+      margin-top: 2px;
     }
-    .tx-actions {
+    .tx-time {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #4A8B74;
+    }
+    .tx-btns {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .tx-btns .btn {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+    .tx-btns .icon-btn {
+      width: 34px;
+      height: 34px;
     }
 
-    /* Footer (Stationary) */
+    /* Stationary Footer (Exact Screenshot Match) */
     .app-footer {
       flex-shrink: 0;
-      background-color: #000000;
-      border-top: 1px solid rgba(212, 175, 55, 0.18);
-      padding: 8px 14px;
+      background-color: #050708;
+      border-top: 1px solid #14201D;
+      padding: 10px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.5px;
     }
-    .footer-brand { color: #94A3B8; }
-    .footer-owner { color: #F3D578; }
+    .footer-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #34D399;
+    }
+    .footer-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #34D399;
+      display: inline-block;
+    }
+    .footer-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #F3D578;
+      letter-spacing: 0.25px;
+    }
 
     /* Modals */
     .modal-backdrop {
@@ -673,20 +851,20 @@
       width: 100%;
       max-width: 440px;
       max-height: 88dvh;
-      background-color: #08090C;
-      border: 1px solid rgba(212, 175, 55, 0.40);
-      border-radius: 15px;
+      background-color: #06090A;
+      border: 1px solid rgba(235, 198, 92, 0.45);
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.90);
-      color: #F4F5F7;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.92);
+      color: #E8ECEF;
     }
     .modal-head {
       flex-shrink: 0;
       padding: 12px 14px;
-      background-color: #000000;
-      border-bottom: 1px solid #1C202C;
+      background-color: #030506;
+      border-bottom: 1px solid #14201D;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -705,13 +883,13 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
-      background-color: #08090C;
+      background-color: #06090A;
     }
     .modal-foot {
       flex-shrink: 0;
       padding: 11px 14px;
-      background-color: #000000;
-      border-top: 1px solid #1C202C;
+      background-color: #030506;
+      border-top: 1px solid #14201D;
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -727,36 +905,36 @@
     .field label {
       font-size: 11.5px;
       font-weight: 700;
-      color: #94A3B8;
+      color: #34D399;
     }
     .input, .textarea {
       width: 100%;
-      background-color: #0D1016;
-      border: 1px solid #1C202C;
-      border-radius: 9px;
+      background-color: #090D0E;
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 10px;
       padding: 9px 11px;
-      color: #F4F5F7;
+      color: #E8ECEF;
       font-size: 13.5px;
       outline: none;
       font-family: inherit;
     }
     .input:focus, .textarea:focus {
-      border-color: rgba(212, 175, 55, 0.45);
+      border-color: rgba(243, 213, 120, 0.55);
     }
     .textarea {
       min-height: 88px;
       resize: vertical;
     }
 
-    /* Floating Pack Picker Trigger & Options */
+    /* Floating Pack Picker */
     .picker-trigger {
       width: 100%;
       min-height: 44px;
-      background-color: #0D1016;
-      border: 1px solid rgba(212, 175, 55, 0.42);
-      border-radius: 10px;
+      background-color: #090D0E;
+      border: 1px solid rgba(235, 198, 92, 0.45);
+      border-radius: 11px;
       padding: 9px 12px;
-      color: #F4F5F7;
+      color: #E8ECEF;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -766,43 +944,43 @@
     }
     .pack-option-card {
       width: 100%;
-      background-color: #0D1016;
-      border: 1px solid #1C202C;
-      border-radius: 11px;
+      background-color: #080C0D;
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 12px;
       padding: 10px 12px;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      color: #F4F5F7;
+      color: #E8ECEF;
     }
     .pack-option-card.selected {
-      border-color: rgba(212, 175, 55, 0.48);
-      background-color: rgba(212, 175, 55, 0.14);
+      border-color: rgba(243, 213, 120, 0.65);
+      background-color: rgba(212, 175, 55, 0.12);
     }
 
     /* Profile Stat Tiles */
     .profile-stats {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
+      gap: 8px;
     }
     .stat-tile {
-      background-color: #0D1016;
-      border: 1px solid #1C202C;
-      border-radius: 10px;
-      padding: 8px;
+      background-color: #080C0D;
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 11px;
+      padding: 9px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     /* Preview Canvas Image */
     .png-preview {
       width: 100%;
-      border-radius: 11px;
-      border: 1px solid #1C202C;
+      border-radius: 12px;
+      border: 1px solid #16221F;
       display: block;
       background-color: #000000;
     }
@@ -814,10 +992,10 @@
       bottom: 62px;
       transform: translateX(-50%) translateY(18px);
       z-index: 250;
-      background-color: #0D1016;
-      border: 1px solid rgba(212, 175, 55, 0.42);
+      background-color: #080C0D;
+      border: 1px solid rgba(243, 213, 120, 0.48);
       color: #F3D578;
-      padding: 9px 15px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -826,36 +1004,36 @@
       transition: all 0.22s ease;
       max-width: 90vw;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.90);
     }
     #toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-    #toast.emerald { border-color: rgba(52, 211, 153, 0.42); color: #34D399; }
-    #toast.rose { border-color: rgba(251, 113, 133, 0.42); color: #FB7185; }
+    #toast.emerald { border-color: rgba(52, 211, 153, 0.45); color: #34D399; }
+    #toast.rose { border-color: rgba(251, 113, 133, 0.45); color: #FB7185; }
 
     .empty-state {
       text-align: center;
       padding: 36px 16px;
-      color: #94A3B8;
+      color: #4A8B74;
       font-size: 13px;
     }
     .divider {
       height: 1px;
-      background-color: #1C202C;
+      background-color: #14201D;
       margin: 2px 0;
     }
     .summary-box {
-      background-color: #07080B;
-      border: 1px solid #1C202C;
-      border-radius: 10px;
-      padding: 10px 11px;
+      background-color: #040607;
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      border-radius: 11px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
       font-size: 12.5px;
-      color: #F4F5F7;
+      color: #E8ECEF;
     }
     .summary-row {
       display: flex;
@@ -870,10 +1048,10 @@
   <!-- 3-Second Pure AMOLED Splash Screen -->
   <div id="splashScreen" aria-hidden="false">
     <div class="splash-badge">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-        <polyline points="2 17 12 22 22 17"></polyline>
-        <polyline points="2 12 12 17 22 12"></polyline>
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="#F3D578" stroke-width="1.9" fill="rgba(212,175,55,0.12)"/>
+        <path d="M12 2L20.5 7V17L12 22V2Z" fill="rgba(52,211,153,0.14)"/>
+        <path d="M9 8.5H13C14.9 8.5 16.2 9.9 16.2 12C16.2 14.1 14.9 15.5 13 15.5H9V8.5Z" stroke="#F3D578" stroke-width="1.8" stroke-linejoin="round"/>
       </svg>
     </div>
     <div class="splash-title">Digital Hub</div>
@@ -889,19 +1067,20 @@
       <header class="app-header">
         <div class="brand-wrap">
           <div class="brand-logo">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-              <polyline points="2 17 12 22 22 17"></polyline>
-              <polyline points="2 12 12 17 22 12"></polyline>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L20.5 7V17L12 22L3.5 17V7L12 2Z" stroke="#F3D578" stroke-width="1.9" fill="rgba(212,175,55,0.12)"/>
+              <path d="M12 2L20.5 7V17L12 22V2Z" fill="rgba(52,211,153,0.18)"/>
+              <path d="M9.2 8.2H12.8C14.7 8.2 16 9.7 16 12C16 14.3 14.7 15.8 12.8 15.8H9.2V8.2Z" fill="#F3D578"/>
+              <path d="M11 10H12.6C13.5 10 14.1 10.8 14.1 12C14.1 13.2 13.5 14 12.6 14H11V10Z" fill="#0A0D0E"/>
             </svg>
           </div>
           <div>
             <div class="brand-title">Digital Hub</div>
-            <div class="brand-sub">UTC+0 LEDGER • v27</div>
+            <div class="brand-sub">Advance &amp; Pack Credit Ledger</div>
           </div>
         </div>
-        <button class="icon-btn gold" onclick="openBackupModal()" title="Cloud Backup & Update" aria-label="Cloud Backup">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="icon-btn cloud-btn" onclick="openBackupModal()" title="Cloud Backup & Update" aria-label="Cloud Backup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
           </svg>
         </button>
@@ -910,31 +1089,40 @@
       <!-- Stationary 3 KPI Cards -->
       <section class="kpi-grid">
         <div class="kpi-card">
-          <span class="kpi-label">Clients</span>
-          <span id="kpiClients" class="kpi-val text-gold">0</span>
+          <div class="kpi-top">
+            <span class="kpi-label">Clients</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <span id="kpiClients" class="kpi-val">0</span>
+        </div>
+        <div class="kpi-card gold-kpi">
+          <div class="kpi-top">
+            <span class="kpi-label">Active Adv.</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+          </div>
+          <span id="kpiActiveAdv" class="kpi-val">€0.00</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Active Adv.</span>
-          <span id="kpiActiveAdv" class="kpi-val text-emerald">€0.00</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Total Earn</span>
-          <span id="kpiTotalEarn" class="kpi-val text-emerald">€0.00</span>
+          <div class="kpi-top">
+            <span class="kpi-label">Total Earn</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+          </div>
+          <span id="kpiTotalEarn" class="kpi-val">€0.00</span>
         </div>
       </section>
 
       <!-- Stationary 3 Navigation Tabs -->
       <nav class="nav-tabs" role="tablist">
         <button class="nav-tab active" id="tabBtn-clients" onclick="switchTab('clients')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           Clients
         </button>
         <button class="nav-tab" id="tabBtn-packs" onclick="switchTab('packs')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
           Packs
         </button>
         <button class="nav-tab" id="tabBtn-history" onclick="switchTab('history')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
           History
         </button>
       </nav>
@@ -943,12 +1131,12 @@
       <section id="panel-clients" class="tab-panel active">
         <div class="sub-bar">
           <div class="search-box">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-            <input id="clientSearch" class="search-input" type="text" placeholder="Search client or UID..." oninput="renderClients()" />
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="clientSearch" class="search-input" type="text" placeholder="Search client name or UID..." oninput="renderClients()" />
           </div>
-          <button class="btn btn-gold" onclick="openClientForm()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-            Client
+          <button class="btn btn-gold-solid" onclick="openClientForm()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#07080A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
+            Add Client
           </button>
         </div>
         <div id="clientsList" class="scroll-list"></div>
@@ -956,15 +1144,21 @@
 
       <!-- PACKS PANEL -->
       <section id="panel-packs" class="tab-panel">
-        <div class="sub-bar" style="justify-content:space-between;">
-          <button class="btn btn-emerald" onclick="openAllCatalogPNG()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
-            Share All Catalog
-          </button>
-          <button class="btn btn-gold" onclick="openPackForm()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-            Pack
-          </button>
+        <div class="sub-bar packs-sub">
+          <div>
+            <div class="packs-sub-title">Standard &amp; Custom Packs</div>
+            <div class="packs-sub-desc">Credits in USD ($) • Pack Price in EUR (€)</div>
+          </div>
+          <div class="packs-sub-actions">
+            <button class="btn btn-gold-outline" onclick="openAllCatalogPNG()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              Share All Catalog
+            </button>
+            <button class="btn btn-gold-solid" onclick="openPackForm()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#07080A" stroke-width="2.5"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              Add Pack
+            </button>
+          </div>
         </div>
         <div id="packsList" class="scroll-list"></div>
       </section>
@@ -973,17 +1167,24 @@
       <section id="panel-history" class="tab-panel">
         <div class="sub-bar">
           <div class="search-box">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-            <input id="historySearch" class="search-input" type="text" placeholder="Search TX, client, pack..." oninput="renderHistory()" />
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="historySearch" class="search-input" type="text" placeholder="Search transaction ID, client, UID, or pack..." oninput="renderHistory()" />
           </div>
+          <div id="historyLogsCount" class="logs-badge">0 Logs</div>
         </div>
         <div id="historyList" class="scroll-list"></div>
       </section>
 
       <!-- Stationary Footer -->
       <footer class="app-footer">
-        <span class="footer-brand">Digital Hub</span>
-        <span class="footer-owner">OWNER • Maruf Al Hasan</span>
+        <span class="footer-left">
+          <span class="footer-dot"></span>
+          Digital Hub
+        </span>
+        <span class="footer-right">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg>
+          OWNER • Maruf Al Hasan
+        </span>
       </footer>
 
     </div>
@@ -994,7 +1195,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <span id="clientModalTitle" class="modal-title">Add Client</span>
-        <button class="icon-btn" onclick="closeModal('clientModal')" aria-label="Close">
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('clientModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -1029,7 +1230,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <span class="modal-title">Player Profile</span>
-        <button class="icon-btn" onclick="closeModal('clientProfileModal')" aria-label="Close">
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('clientProfileModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -1042,7 +1243,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <span class="modal-title">Add Advance Payment</span>
-        <button class="icon-btn" onclick="closeModal('advanceModal')" aria-label="Close">
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('advanceModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -1067,7 +1268,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <span class="modal-title">Deliver Weekly Pack</span>
-        <button class="icon-btn" onclick="closeModal('deliverModal')" aria-label="Close">
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('deliverModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -1096,7 +1297,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <span class="modal-title">Select Weekly Pack</span>
-        <button class="icon-btn" onclick="closeModal('packPickerPopupModal')" aria-label="Close">
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('packPickerPopupModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -1109,7 +1310,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <span id="packModalTitle" class="modal-title">Add Pack</span>
-        <button class="icon-btn" onclick="closeModal('packModal')" aria-label="Close">
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('packModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -1144,7 +1345,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <span id="receiptModalTitle" class="modal-title">Receipt PNG</span>
-        <button class="icon-btn" onclick="closeModal('receiptModal')" aria-label="Close">
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('receiptModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -1152,12 +1353,12 @@
         <img id="pngPreviewImg" class="png-preview" alt="Generated HD PNG" />
       </div>
       <div class="modal-foot" style="justify-content:space-between;">
-        <button class="btn btn-emerald" style="flex:1;" onclick="shareGeneratedPNG()">
+        <button class="btn btn-emerald-outline" style="flex:1;" onclick="shareGeneratedPNG()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
           Share PNG
         </button>
         <button class="btn btn-gold-solid" style="flex:1;" onclick="downloadGeneratedPNG()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07080A" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
           Save PNG
         </button>
       </div>
@@ -1168,17 +1369,17 @@
   <div id="backupModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
-        <span class="modal-title">Cloud Backup & Update</span>
-        <button class="icon-btn" onclick="closeModal('backupModal')" aria-label="Close">
+        <span class="modal-title">Cloud Backup &amp; Update</span>
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('backupModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
       <div class="modal-body">
-        <button class="btn btn-emerald" style="width:100%;height:40px;" onclick="exportBackupJSON()">
+        <button class="btn btn-emerald-outline" style="width:100%;height:42px;" onclick="exportBackupJSON()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
           Export JSON
         </button>
-        <button class="btn btn-gold" style="width:100%;height:40px;" onclick="document.getElementById('importFileInput').click()">
+        <button class="btn btn-gold-outline" style="width:100%;height:42px;" onclick="document.getElementById('importFileInput').click()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
           Import JSON
         </button>
@@ -1186,11 +1387,11 @@
 
         <div class="divider"></div>
 
-        <button class="btn btn-emerald" style="width:100%;height:40px;" onclick="updateAppInPlace()">
+        <button class="btn btn-emerald-outline" style="width:100%;height:42px;" onclick="updateAppInPlace()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
           Update App (Keep Data)
         </button>
-        <button class="btn btn-gold" style="width:100%;height:40px;" onclick="toggleHtmlUpdater()">
+        <button class="btn btn-gold-outline" style="width:100%;height:42px;" onclick="toggleHtmlUpdater()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
           Apply New HTML Code
         </button>
@@ -1199,7 +1400,7 @@
           <button class="btn btn-dark" style="width:100%;" onclick="document.getElementById('htmlFileInput').click()">Select Updated .html File</button>
           <input id="htmlFileInput" type="file" accept=".html,text/html" style="display:none;" onchange="loadHtmlUpdateFile(event)" />
           <textarea id="htmlCodePaste" class="textarea" placeholder="Or paste full updated index.html code here..."></textarea>
-          <button class="btn btn-gold-solid" style="width:100%;" onclick="applyCustomHtmlUpdate()">Apply & Reload (Keep Data)</button>
+          <button class="btn btn-gold-solid" style="width:100%;" onclick="applyCustomHtmlUpdate()">Apply &amp; Reload (Keep Data)</button>
           <button id="clearOverrideBtn" class="btn btn-rose" style="width:100%;display:none;" onclick="clearCustomHtmlOverride()">Reset Custom HTML Override</button>
         </div>
       </div>
@@ -1211,7 +1412,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <span id="confirmTitle" class="modal-title">Confirm Action</span>
-        <button class="icon-btn" onclick="closeModal('confirmModal')" aria-label="Close">
+        <button class="icon-btn emerald" style="width:32px;height:32px;" onclick="closeModal('confirmModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -1510,7 +1711,7 @@
       renderHistory();
     }
 
-    /* Clients Rendering */
+    /* Clients Rendering (Exact Screenshot Match) */
     function renderClients() {
       const q = (document.getElementById('clientSearch').value || '').trim().toLowerCase();
       const listEl = document.getElementById('clientsList');
@@ -1525,35 +1726,35 @@
 
       listEl.innerHTML = filtered.map(c => {
         const isDue = c.advanceBalance < 0;
-        const balCls = isDue ? 'text-rose' : 'text-emerald';
         return `
           <div class="card">
             <div class="client-top" onclick="openClientProfile('${escapeHtml(c.id)}')">
-              <div class="client-info">
-                <div class="client-name">${escapeHtml(c.name)}</div>
-                <div class="uid-row">
-                  <span class="uid-pill">UID: ${escapeHtml(c.uid || 'N/A')}</span>
-                  <button class="uid-copy-btn" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)" title="Copy UID" aria-label="Copy UID">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                  </button>
-                </div>
+              <div class="client-left">
+                <span class="client-name">${escapeHtml(c.name)}</span>
+                <button type="button" class="uid-chip" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)" title="Copy UID" aria-label="Copy UID">
+                  <span>${escapeHtml(c.uid || 'N/A')}</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
               </div>
-              <div class="client-bal-wrap">
-                <div class="client-bal-label">${isDue ? 'Due Balance' : 'Advance'}</div>
-                <div class="client-bal ${balCls}">${formatEuro(c.advanceBalance, true)}</div>
-              </div>
+              <span class="bal-pill ${isDue ? 'due' : ''}">${formatEuro(c.advanceBalance, true)}</span>
             </div>
             <div class="client-actions">
               <div class="client-actions-left">
-                <button class="btn btn-emerald" onclick="openAdvanceModal('${escapeHtml(c.id)}')">Add Advance</button>
-                <button class="btn btn-gold" onclick="openDeliverModal('${escapeHtml(c.id)}')">Deliver Pack</button>
+                <button class="btn btn-emerald-outline" onclick="openAdvanceModal('${escapeHtml(c.id)}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
+                  Add Advance
+                </button>
+                <button class="btn btn-gold-solid" onclick="openDeliverModal('${escapeHtml(c.id)}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#07080A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+                  Deliver Pack
+                </button>
               </div>
               <div class="client-actions-right">
-                <button class="icon-btn gold" onclick="openClientForm('${escapeHtml(c.id)}')" title="Edit Client" aria-label="Edit Client">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                <button class="icon-btn emerald" onclick="openClientForm('${escapeHtml(c.id)}')" title="Edit Client" aria-label="Edit Client">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
                 </button>
                 <button class="icon-btn rose" onclick="confirmDeleteClient('${escapeHtml(c.id)}')" title="Delete Client" aria-label="Delete Client">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                 </button>
               </div>
             </div>
@@ -1562,17 +1763,21 @@
       }).join('');
     }
 
-    function copyUid(ev, uid, btnEl) {
+    function copyUid(ev, uid, chipEl) {
       ev.stopPropagation();
       if (!uid) return showToast('No UID set', 'rose');
       const done = () => {
-        btnEl.classList.add('copied');
-        const oldHtml = btnEl.innerHTML;
-        btnEl.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        chipEl.classList.add('copied');
+        const svgEl = chipEl.querySelector('svg');
+        const oldSvg = svgEl ? svgEl.outerHTML : '';
+        if (svgEl) {
+          svgEl.outerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        }
         showToast(`UID ${uid} copied`, 'emerald');
         setTimeout(() => {
-          btnEl.classList.remove('copied');
-          btnEl.innerHTML = oldHtml;
+          chipEl.classList.remove('copied');
+          const curSvg = chipEl.querySelector('svg');
+          if (curSvg && oldSvg) curSvg.outerHTML = oldSvg;
         }, 1500);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1608,67 +1813,62 @@
       body.innerHTML = `
         <div class="summary-box">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
               <div style="font-size:17px;font-weight:800;color:#F3D578;">${escapeHtml(c.name)}</div>
-              <div class="uid-row" style="margin-top:4px;">
-                <span class="uid-pill">UID: ${escapeHtml(c.uid || 'N/A')}</span>
-                <button class="uid-copy-btn" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)" aria-label="Copy UID">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                </button>
-              </div>
+              <button type="button" class="uid-chip" style="align-self:flex-start;" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)">
+                <span>UID: ${escapeHtml(c.uid || 'N/A')}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </button>
             </div>
-            <div style="text-align:right;">
-              <div class="kpi-label">${isDue ? 'Due' : 'Balance'}</div>
-              <div style="font-size:16px;font-weight:800;" class="${isDue ? 'text-rose' : 'text-emerald'}">${formatEuro(c.advanceBalance, true)}</div>
-            </div>
+            <span class="bal-pill ${isDue ? 'due' : ''}">${formatEuro(c.advanceBalance, true)}</span>
           </div>
-          ${c.phone ? `<div style="font-size:11.5px;color:#94A3B8;">Contact: <span style="color:#F4F5F7;">${escapeHtml(c.phone)}</span></div>` : ''}
-          <div style="font-size:11px;color:#94A3B8;">Joined: ${escapeHtml(toDisplayUTC(c.createdAt))}</div>
+          ${c.phone ? `<div style="font-size:11.5px;color:#4A8B74;">Contact: <span style="color:#E8ECEF;">${escapeHtml(c.phone)}</span></div>` : ''}
+          <div class="mono" style="font-size:11px;color:#4A8B74;">Joined: ${escapeHtml(toDisplayUTC(c.createdAt))}</div>
         </div>
 
         <div class="profile-stats">
           <div class="stat-tile">
-            <span class="kpi-label">Deposited</span>
-            <span style="font-size:13.5px;font-weight:800;" class="text-emerald">${formatEuro(totalDep, false)}</span>
+            <span class="kpi-label" style="font-size:10.5px;">Deposited</span>
+            <span class="mono text-emerald" style="font-size:13.5px;font-weight:800;">${formatEuro(totalDep, false)}</span>
           </div>
           <div class="stat-tile">
-            <span class="kpi-label">Spent</span>
-            <span style="font-size:13.5px;font-weight:800;" class="text-rose">${formatEuro(totalSpent, false)}</span>
+            <span class="kpi-label" style="font-size:10.5px;color:#FB7185;">Spent</span>
+            <span class="mono text-rose" style="font-size:13.5px;font-weight:800;">${formatEuro(totalSpent, false)}</span>
           </div>
           <div class="stat-tile">
-            <span class="kpi-label">Packs</span>
-            <span style="font-size:13.5px;font-weight:800;" class="text-gold">${deliveries.length}</span>
+            <span class="kpi-label" style="font-size:10.5px;color:#F3D578;">Packs</span>
+            <span class="mono text-gold" style="font-size:13.5px;font-weight:800;">${deliveries.length}</span>
           </div>
         </div>
 
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-emerald" style="flex:1;" onclick="closeModal('clientProfileModal');openAdvanceModal('${escapeHtml(c.id)}')">Add Advance</button>
-          <button class="btn btn-gold" style="flex:1;" onclick="closeModal('clientProfileModal');openDeliverModal('${escapeHtml(c.id)}')">Deliver Pack</button>
+          <button class="btn btn-emerald-outline" style="flex:1;" onclick="closeModal('clientProfileModal');openAdvanceModal('${escapeHtml(c.id)}')">Add Advance</button>
+          <button class="btn btn-gold-solid" style="flex:1;" onclick="closeModal('clientProfileModal');openDeliverModal('${escapeHtml(c.id)}')">Deliver Pack</button>
         </div>
 
         <div style="font-size:11.5px;font-weight:800;color:#F3D578;letter-spacing:0.4px;text-transform:uppercase;margin-top:2px;">
           Activity History (${txs.length})
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
           ${txs.length ? txs.map(t => {
             const isDel = t.type === 'DELIVERY';
             return `
-              <div style="background-color:#0D1016;border:1px solid #1C202C;border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="background-color:#080C0D;border:1px solid rgba(52,211,153,0.22);border-radius:12px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div style="min-width:0;">
                   <div style="font-size:12.5px;font-weight:700;color:${isDel ? '#F3D578' : '#34D399'};">
                     ${isDel ? escapeHtml(t.packName) : 'Advance Deposit'}
                   </div>
-                  <div style="font-size:10.5px;color:#94A3B8;">${escapeHtml(toDisplayUTC(t.date))}</div>
-                  <div style="font-size:11px;margin-top:2px;">
+                  <div class="mono" style="font-size:10.5px;color:#4A8B74;">${escapeHtml(toDisplayUTC(t.date))}</div>
+                  <div class="mono" style="font-size:11.5px;margin-top:3px;">
                     <span class="${isDel ? 'text-rose' : 'text-emerald'}" style="font-weight:700;">
                       ${isDel ? `-${formatEuro(t.packPrice, false)}` : `+${formatEuro(t.amount, false)}`}
                     </span>
-                    <span style="color:#94A3B8;"> • Bal: </span>
+                    <span style="color:#4A8B74;"> • </span>
                     <span class="${t.newBalance < 0 ? 'text-rose' : 'text-emerald'}" style="font-weight:700;">${formatEuro(t.newBalance, true)}</span>
                   </div>
                 </div>
-                <button class="btn btn-gold" style="height:29px;font-size:11px;padding:0 9px;" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">Receipt</button>
+                <button class="btn btn-gold-outline" style="height:31px;font-size:11.5px;padding:0 10px;" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">Receipt</button>
               </div>
             `;
           }).join('') : `<div class="empty-state" style="padding:18px;">No activity yet.</div>`}
@@ -1772,8 +1972,8 @@
       document.getElementById('advAmount').value = '';
       document.getElementById('advClientInfo').innerHTML = `
         <div class="summary-row"><span class="text-muted">Client</span><strong class="text-gold">${escapeHtml(c.name)}</strong></div>
-        <div class="summary-row"><span class="text-muted">UID</span><span class="text-light">${escapeHtml(c.uid || 'N/A')}</span></div>
-        <div class="summary-row"><span class="text-muted">Current Balance</span><strong class="${c.advanceBalance < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(c.advanceBalance, true)}</strong></div>
+        <div class="summary-row"><span class="text-muted">UID</span><span class="mono text-light">${escapeHtml(c.uid || 'N/A')}</span></div>
+        <div class="summary-row"><span class="text-muted">Current Balance</span><strong class="mono ${c.advanceBalance < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(c.advanceBalance, true)}</strong></div>
       `;
       updateAdvancePreview();
       openModal('advanceModal');
@@ -1785,8 +1985,8 @@
       const amt = parseFloat(document.getElementById('advAmount').value) || 0;
       const next = Number((c.advanceBalance + amt).toFixed(2));
       document.getElementById('advPreviewBox').innerHTML = `
-        <div class="summary-row"><span class="text-muted">Deposit</span><strong class="text-emerald">+${formatEuro(amt, false)}</strong></div>
-        <div class="summary-row"><span class="text-muted">New Balance</span><strong class="${next < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(next, true)}</strong></div>
+        <div class="summary-row"><span class="text-muted">Deposit</span><strong class="mono text-emerald">+${formatEuro(amt, false)}</strong></div>
+        <div class="summary-row"><span class="text-muted">New Balance</span><strong class="mono ${next < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(next, true)}</strong></div>
       `;
     }
 
@@ -1828,8 +2028,8 @@
       document.getElementById('delPackId').value = state.packs[0].id;
       document.getElementById('delClientInfo').innerHTML = `
         <div class="summary-row"><span class="text-muted">Client</span><strong class="text-gold">${escapeHtml(c.name)}</strong></div>
-        <div class="summary-row"><span class="text-muted">UID</span><span class="text-light">${escapeHtml(c.uid || 'N/A')}</span></div>
-        <div class="summary-row"><span class="text-muted">Current Balance</span><strong class="${c.advanceBalance < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(c.advanceBalance, true)}</strong></div>
+        <div class="summary-row"><span class="text-muted">UID</span><span class="mono text-light">${escapeHtml(c.uid || 'N/A')}</span></div>
+        <div class="summary-row"><span class="text-muted">Current Balance</span><strong class="mono ${c.advanceBalance < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(c.advanceBalance, true)}</strong></div>
       `;
       updateDeliverPreview();
       openModal('deliverModal');
@@ -1841,11 +2041,11 @@
       list.innerHTML = state.packs.map(p => `
         <button type="button" class="pack-option-card ${p.id === selectedId ? 'selected' : ''}" onclick="selectPackForDelivery('${escapeHtml(p.id)}')">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong class="text-gold" style="font-size:14px;">${escapeHtml(p.name)}</strong>
-            <strong class="text-emerald" style="font-size:14px;">${formatEuro(p.price, false)}</strong>
+            <strong class="text-gold" style="font-size:14.5px;">${escapeHtml(p.name)}</strong>
+            <strong class="mono text-gold" style="font-size:14px;">${formatEuro(p.price, false)}</strong>
           </div>
           <div style="font-size:11.5px;color:#34D399;">${escapeHtml(p.credits)}</div>
-          <div style="font-size:11px;color:#94A3B8;">${p.items.map(escapeHtml).join(' • ')}</div>
+          <div style="font-size:11px;color:#789D91;">${p.items.map(escapeHtml).join(' • ')}</div>
         </button>
       `).join('');
       openModal('packPickerPopupModal');
@@ -1863,13 +2063,13 @@
       if (!c || !p) return;
       document.getElementById('delSelectedPackText').innerHTML = `
         <strong class="text-gold">${escapeHtml(p.name)}</strong>
-        <span class="text-emerald" style="margin-left:6px;font-weight:700;">${formatEuro(p.price, false)}</span>
+        <span class="mono text-emerald" style="margin-left:8px;font-weight:700;">${formatEuro(p.price, false)}</span>
       `;
       const next = Number((c.advanceBalance - p.price).toFixed(2));
       document.getElementById('delPreviewBox').innerHTML = `
         <div class="summary-row"><span class="text-muted">In-Game Credits</span><span class="text-emerald" style="font-weight:700;text-align:right;">${escapeHtml(p.credits)}</span></div>
-        <div class="summary-row"><span class="text-muted">Pack Price</span><strong class="text-rose">-${formatEuro(p.price, false)}</strong></div>
-        <div class="summary-row"><span class="text-muted">Remaining Balance</span><strong class="${next < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(next, true)}</strong></div>
+        <div class="summary-row"><span class="text-muted">Pack Price</span><strong class="mono text-rose">-${formatEuro(p.price, false)}</strong></div>
+        <div class="summary-row"><span class="text-muted">Remaining Balance</span><strong class="mono ${next < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(next, true)}</strong></div>
       `;
     }
 
@@ -1906,7 +2106,7 @@
       openTransactionReceipt(tx.id);
     }
 
-    /* Packs Rendering & CRUD */
+    /* Packs Rendering (Exact Screenshot Match) */
     function renderPacks() {
       const listEl = document.getElementById('packsList');
       if (!state.packs.length) {
@@ -1915,26 +2115,26 @@
       }
       listEl.innerHTML = state.packs.map(p => `
         <div class="card">
-          <div class="pack-head">
-            <div>
-              <div class="pack-name">${escapeHtml(p.name)}</div>
-              <div class="pack-credits">${escapeHtml(p.credits)}</div>
+          <div class="pack-top">
+            <div class="pack-title-wrap">
+              <span class="pack-name">${escapeHtml(p.name)}</span>
+              ${p.credits ? `<span class="pack-credit-pill">${escapeHtml(p.credits)}</span>` : ''}
             </div>
-            <div class="pack-price">${formatEuro(p.price, false)}</div>
+            <span class="pack-price-pill">${formatEuro(p.price, false)}</span>
           </div>
-          <ul class="pack-items">
+          <ul class="pack-items-box">
             ${p.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
           </ul>
           <div class="pack-actions">
-            <button class="btn btn-gold" style="flex:1;" onclick="openSinglePackPromoPNG('${escapeHtml(p.id)}')">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+            <button class="btn btn-gold-outline" onclick="openSinglePackPromoPNG('${escapeHtml(p.id)}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
               Promo
             </button>
-            <button class="icon-btn gold" onclick="openPackForm('${escapeHtml(p.id)}')" title="Edit Pack" aria-label="Edit Pack">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+            <button class="icon-btn emerald" onclick="openPackForm('${escapeHtml(p.id)}')" title="Edit Pack" aria-label="Edit Pack">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
             </button>
             <button class="icon-btn rose" onclick="confirmDeletePack('${escapeHtml(p.id)}')" title="Delete Pack" aria-label="Delete Pack">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
             </button>
           </div>
         </div>
@@ -1999,7 +2199,7 @@
       });
     }
 
-    /* History Rendering & Undo */
+    /* History Rendering (Exact Screenshot Match) */
     function renderHistory() {
       const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
       const listEl = document.getElementById('historyList');
@@ -2010,6 +2210,9 @@
         String(t.packName || 'advance deposit').toLowerCase().includes(q)
       );
 
+      const countEl = document.getElementById('historyLogsCount');
+      if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Log' : 'Logs'}`;
+
       if (!filtered.length) {
         listEl.innerHTML = `<div class="empty-state">No transactions found.</div>`;
         return;
@@ -2018,38 +2221,45 @@
       listEl.innerHTML = filtered.map(t => {
         const isDel = t.type === 'DELIVERY';
         const deltaHtml = isDel
-          ? `<span class="text-rose" style="font-weight:800;">-${formatEuro(t.packPrice, false)}</span>`
-          : `<span class="text-emerald" style="font-weight:800;">+${formatEuro(t.amount, false)}</span>`;
+          ? `<span class="tx-amount text-rose">-${formatEuro(t.packPrice, false)}</span>`
+          : `<span class="tx-amount text-emerald">+${formatEuro(t.amount, false)}</span>`;
+        const prevCls = t.prevBalance < 0 ? 'text-rose' : 'text-emerald';
+        const newCls = t.newBalance < 0 ? 'text-rose' : 'text-emerald';
+        const descLine = isDel
+          ? `${escapeHtml(t.packName)}${t.credits ? ` • ${escapeHtml(t.credits)}` : ''}`
+          : 'Advance Payment Deposit';
+
         return `
           <div class="card">
-            <div class="tx-head">
-              <div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span class="tx-badge ${isDel ? 'delivery' : 'deposit'}">${isDel ? 'Delivery' : 'Advance'}</span>
-                  <strong class="text-gold" style="font-size:14px;">${escapeHtml(t.clientName)}</strong>
+            <div class="tx-top">
+              <div class="tx-left">
+                <div class="tx-id-row">
+                  <span class="tx-id">${escapeHtml(t.id)}</span>
+                  <span class="tx-badge ${isDel ? 'delivery' : 'deposit'}">${isDel ? 'Pack Delivery' : 'Advance Deposit'}</span>
                 </div>
-                <div class="tx-meta">${escapeHtml(t.id)} • ${escapeHtml(toDisplayUTC(t.date))}</div>
+                <div class="tx-client-line">${escapeHtml(t.clientName)} (UID: ${escapeHtml(t.clientUid || 'N/A')})</div>
+                <div class="tx-desc-line">${descLine}</div>
               </div>
-              <div style="text-align:right;">
+              <div class="tx-right">
                 ${deltaHtml}
-                <div style="font-size:11px;color:#94A3B8;">UID: ${escapeHtml(t.clientUid || 'N/A')}</div>
+                <div class="tx-transition">
+                  <span class="${prevCls}">${formatEuro(t.prevBalance, false)}</span>
+                  <span style="color:#4A8B74;"> → </span>
+                  <span class="${newCls}">${formatEuro(t.newBalance, false)}</span>
+                </div>
               </div>
             </div>
-            <div class="tx-body">
-              <div style="min-width:0;">
-                <div style="font-weight:700;color:#F4F5F7;">${isDel ? escapeHtml(t.packName) : 'Advance Payment Deposit'}</div>
-                ${isDel && t.credits ? `<div style="font-size:11px;color:#34D399;">${escapeHtml(t.credits)}</div>` : ''}
+            <div class="tx-bottom">
+              <span class="tx-time">${escapeHtml(toDisplayUTC(t.date))}</span>
+              <div class="tx-btns">
+                <button class="btn btn-gold-outline" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 17.5v-11"></path></svg>
+                  Receipt
+                </button>
+                <button class="icon-btn rose" onclick="confirmUndoTransaction('${escapeHtml(t.id)}')" title="Undo Transaction" aria-label="Undo Transaction">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
+                </button>
               </div>
-              <div style="text-align:right;white-space:nowrap;">
-                <div style="font-size:10px;color:#94A3B8;">Balance</div>
-                <div class="${t.newBalance < 0 ? 'text-rose' : 'text-emerald'}" style="font-weight:800;">${formatEuro(t.newBalance, true)}</div>
-              </div>
-            </div>
-            <div class="tx-actions">
-              <button class="btn btn-gold" style="flex:1;height:31px;" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">Receipt</button>
-              <button class="icon-btn rose" style="width:31px;height:31px;" onclick="confirmUndoTransaction('${escapeHtml(t.id)}')" title="Undo Transaction" aria-label="Undo Transaction">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
-              </button>
             </div>
           </div>
         `;
@@ -2107,10 +2317,10 @@
       ctx.fillRect(0, 0, W, H);
 
       drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 34);
-      ctx.fillStyle = '#08090C';
+      ctx.fillStyle = '#06090A';
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+      ctx.strokeStyle = 'rgba(235, 198, 92, 0.45)';
       ctx.stroke();
 
       ctx.fillStyle = '#F3D578';
@@ -2122,15 +2332,15 @@
       ctx.fillText(isDel ? 'WEEKLY PACK DELIVERY RECEIPT' : 'ADVANCE DEPOSIT RECEIPT', 90, 178);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#F4F5F7';
+      ctx.fillStyle = '#34D399';
       ctx.font = '700 26px ui-monospace, Menlo, monospace';
       ctx.fillText(tx.id, W - 90, 132);
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = '#4A8B74';
+      ctx.font = '600 22px ui-monospace, Menlo, monospace';
       ctx.fillText(toDisplayUTC(tx.date), W - 90, 172);
       ctx.textAlign = 'left';
 
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(90, 214);
@@ -2138,13 +2348,13 @@
       ctx.stroke();
 
       drawRoundedRect(ctx, 90, 246, W - 180, 148, 22);
-      ctx.fillStyle = '#0D1016';
+      ctx.fillStyle = '#080C0D';
       ctx.fill();
-      ctx.strokeStyle = '#1C202C';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.26)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = '#94A3B8';
+      ctx.fillStyle = '#4A8B74';
       ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.fillText('CLIENT DETAILS', 124, 290);
 
@@ -2153,7 +2363,7 @@
       ctx.fillText(tx.clientName, 124, 344);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#94A3B8';
+      ctx.fillStyle = '#86EFAC';
       ctx.font = '700 24px ui-monospace, Menlo, monospace';
       ctx.fillText(`UID: ${tx.clientUid || 'N/A'}`, W - 124, 342);
       ctx.textAlign = 'left';
@@ -2163,12 +2373,12 @@
       if (isDel) {
         const packBoxH = 152 + items.length * 46;
         drawRoundedRect(ctx, 90, y, W - 180, packBoxH, 22);
-        ctx.fillStyle = '#0D1016';
+        ctx.fillStyle = '#080C0D';
         ctx.fill();
-        ctx.strokeStyle = '#1C202C';
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.26)';
         ctx.stroke();
 
-        ctx.fillStyle = '#94A3B8';
+        ctx.fillStyle = '#4A8B74';
         ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.fillText('DELIVERED PACK', 124, y + 44);
 
@@ -2183,7 +2393,7 @@
         let iy = y + 178;
         ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         for (const item of items) {
-          ctx.fillStyle = '#D4AF37';
+          ctx.fillStyle = '#F3D578';
           ctx.beginPath();
           ctx.arc(134, iy - 8, 5, 0, Math.PI * 2);
           ctx.fill();
@@ -2195,20 +2405,20 @@
       }
 
       drawRoundedRect(ctx, 90, y, W - 180, 290, 22);
-      ctx.fillStyle = '#0D1016';
+      ctx.fillStyle = '#080C0D';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.34)';
+      ctx.strokeStyle = 'rgba(235, 198, 92, 0.36)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
       const drawMoneyRow = (label, valueText, color, rowY, large = false) => {
-        ctx.fillStyle = large ? '#F4F5F7' : '#94A3B8';
+        ctx.fillStyle = large ? '#E8ECEF' : '#4A8B74';
         ctx.font = large ? '800 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' : '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(label, 124, rowY);
 
         ctx.fillStyle = color;
-        ctx.font = large ? '800 38px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' : '800 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.font = large ? '800 38px ui-monospace, Menlo, monospace' : '800 30px ui-monospace, Menlo, monospace';
         ctx.textAlign = 'right';
         ctx.fillText(valueText, W - 124, rowY);
         ctx.textAlign = 'left';
@@ -2223,7 +2433,7 @@
         drawMoneyRow('Advance Deposited', `+${formatEuro(tx.amount, false)}`, '#34D399', y + 134);
       }
 
-      ctx.strokeStyle = '#1E2330';
+      ctx.strokeStyle = '#14201D';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(124, y + 174);
@@ -2261,10 +2471,10 @@
       ctx.fillRect(0, 0, W, H);
 
       drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 34);
-      ctx.fillStyle = '#08090C';
+      ctx.fillStyle = '#06090A';
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+      ctx.strokeStyle = 'rgba(235, 198, 92, 0.5)';
       ctx.stroke();
 
       ctx.fillStyle = '#F3D578';
@@ -2276,15 +2486,15 @@
       ctx.fillText('WEEKLY PACK PROMO', 90, 174);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = '#4A8B74';
+      ctx.font = '600 22px ui-monospace, Menlo, monospace';
       ctx.fillText(formatUTC(new Date()), W - 90, 134);
       ctx.textAlign = 'left';
 
       drawRoundedRect(ctx, 90, 224, W - 180, 174, 24);
-      ctx.fillStyle = '#0D1016';
+      ctx.fillStyle = '#080C0D';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+      ctx.strokeStyle = 'rgba(235, 198, 92, 0.40)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -2298,29 +2508,29 @@
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#34D399';
-      ctx.font = '800 56px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = '800 56px ui-monospace, Menlo, monospace';
       ctx.fillText(formatEuro(p.price, false), W - 128, 324);
       ctx.textAlign = 'left';
 
       const listH = 104 + p.items.length * 56;
       drawRoundedRect(ctx, 90, 430, W - 180, listH, 24);
-      ctx.fillStyle = '#0D1016';
+      ctx.fillStyle = '#080C0D';
       ctx.fill();
-      ctx.strokeStyle = '#1C202C';
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
       ctx.stroke();
 
-      ctx.fillStyle = '#94A3B8';
+      ctx.fillStyle = '#4A8B74';
       ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.fillText('INCLUDED IN-GAME ITEMS', 128, 480);
 
       let iy = 540;
       ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       for (const item of p.items) {
-        ctx.fillStyle = '#D4AF37';
+        ctx.fillStyle = '#F3D578';
         ctx.beginPath();
         ctx.arc(140, iy - 9, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#F4F5F7';
+        ctx.fillStyle = '#E8ECEF';
         ctx.fillText(item, 166, iy);
         iy += 56;
       }
@@ -2353,10 +2563,10 @@
       ctx.fillRect(0, 0, W, totalH);
 
       drawRoundedRect(ctx, 42, 42, W - 84, totalH - 84, 34);
-      ctx.fillStyle = '#08090C';
+      ctx.fillStyle = '#06090A';
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+      ctx.strokeStyle = 'rgba(235, 198, 92, 0.5)';
       ctx.stroke();
 
       ctx.fillStyle = '#F3D578';
@@ -2368,8 +2578,8 @@
       ctx.fillText('FULL WEEKLY PACK CATALOG', 90, 172);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillStyle = '#4A8B74';
+      ctx.font = '600 22px ui-monospace, Menlo, monospace';
       ctx.fillText(formatUTC(new Date()), W - 90, 132);
       ctx.textAlign = 'left';
 
@@ -2377,10 +2587,10 @@
       for (const p of state.packs) {
         const cardH = 144 + p.items.length * 40;
         drawRoundedRect(ctx, 90, y, W - 180, cardH, 22);
-        ctx.fillStyle = '#0D1016';
+        ctx.fillStyle = '#080C0D';
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(212, 175, 55, 0.30)';
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.28)';
         ctx.stroke();
 
         ctx.fillStyle = '#F3D578';
@@ -2393,14 +2603,14 @@
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#34D399';
-        ctx.font = '800 42px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.font = '800 42px ui-monospace, Menlo, monospace';
         ctx.fillText(formatEuro(p.price, false), W - 126, y + 66);
         ctx.textAlign = 'left';
 
         let iy = y + 136;
         ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         for (const item of p.items) {
-          ctx.fillStyle = '#D4AF37';
+          ctx.fillStyle = '#F3D578';
           ctx.beginPath();
           ctx.arc(136, iy - 7, 4.5, 0, Math.PI * 2);
           ctx.fill();
