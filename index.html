@@ -53,8 +53,9 @@
       --gold-price: #EBD180;
       --gold-btn-text: #E3C87C;
       --gold-footer: #E9D086;
-      --gold-grad: linear-gradient(135deg, #F3DE9B 0%, #DFBB4D 55%, #D3A938 100%);
+      --gold-grad: linear-gradient(135deg, #F5E3A3 0%, #E1BD50 52%, #D1A635 100%);
       --gold-tab-grad: linear-gradient(180deg, #373016 0%, #22211D 100%);
+      --gold-glow: 0 3px 14px rgba(223, 187, 77, 0.24);
 
       /* Exact Pixel-Sampled Emeralds & Mints */
       --mint-bright: #7BE7BF;
@@ -95,8 +96,8 @@
       background-color: #000000;
       color: var(--mint-items);
       font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.35;
+      font-size: 13px;
+      line-height: 1.3;
       overscroll-behavior: none;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
@@ -139,14 +140,14 @@
       height: 100%;
       background-color: var(--obsidian);
       border: 1px solid var(--border-shell);
-      border-radius: 18px;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
     }
 
-    /* 3-Second Pure AMOLED Splash Screen (Exact Match to Screenshot 8210) */
+    /* 3-Second Pure AMOLED Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -228,12 +229,12 @@
       box-shadow: 0 0 22px rgba(223, 187, 77, 0.12);
     }
 
-    /* Stationary Header */
+    /* Stationary Header (Compact 60px) */
     .app-header {
       flex-shrink: 0;
       background-color: var(--obsidian);
       border-bottom: 1px solid var(--border-divider);
-      padding: 12px 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -242,13 +243,13 @@
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
     }
     .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
+      width: 39px;
+      height: 39px;
+      border-radius: 11px;
       background-color: #08090D;
       border: 1px solid #756F3F;
       display: flex;
@@ -258,7 +259,7 @@
     }
     .brand-title {
       font-family: var(--sans);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.25px;
       color: var(--gold-title);
@@ -267,18 +268,18 @@
     }
     .brand-sub {
       font-family: var(--sans);
-      font-size: 12px;
+      font-size: 11px;
       color: var(--emerald-sub);
       font-weight: 500;
       margin-top: 2px;
       white-space: nowrap;
     }
 
-    /* Icon-Only Square Buttons */
+    /* Icon-Only Square Buttons (Compact 32px) */
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       background-color: var(--surface-btn);
       border: 1px solid var(--border-emerald-edit);
       color: var(--mint-btn);
@@ -291,9 +292,9 @@
     }
     .icon-btn:active { transform: scale(0.94); }
     .icon-btn.cloud-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       background-color: var(--surface-btn);
       border: 1px solid var(--border-emerald-btn);
       color: var(--emerald-cloud);
@@ -304,9 +305,9 @@
       color: #81DCBD;
     }
     .icon-btn.modal-close {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background-color: #000000;
       border: 1px solid var(--border-emerald-btn);
       color: #7BE5BD;
@@ -317,24 +318,24 @@
       color: var(--rose-icon);
     }
 
-    /* Stationary 3 KPI Cards */
+    /* Stationary 3 KPI Cards (Exact 62px card height) */
     .kpi-grid {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
-      padding: 12px 14px 11px;
+      gap: 8px;
+      padding: 10px 14px 9px;
       background-color: var(--obsidian);
       border-bottom: 1px solid var(--border-divider);
     }
     .kpi-card {
       background-color: var(--obsidian);
       border: 1px solid var(--border-emerald-kpi);
-      border-radius: 15px;
-      padding: 11px 12px;
+      border-radius: 13px;
+      padding: 9px 10px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .kpi-card.gold-kpi {
       border-color: var(--border-gold-kpi);
@@ -347,7 +348,7 @@
     }
     .kpi-label {
       font-family: var(--sans);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: #5BC89F;
       white-space: nowrap;
@@ -358,11 +359,12 @@
     .kpi-val {
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: -0.4px;
+      letter-spacing: -0.35px;
       white-space: nowrap;
       color: var(--mint-kpi3);
+      line-height: 1.1;
     }
     .kpi-card.gold-kpi .kpi-val {
       color: var(--gold-kpi-val);
@@ -375,28 +377,28 @@
     .text-muted { color: var(--emerald-muted); }
     .text-items { color: var(--mint-items); }
 
-    /* Stationary 3 Navigation Tabs */
+    /* Stationary 3 Navigation Tabs (Exact 34px height) */
     .nav-tabs {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      padding: 10px 14px;
+      gap: 8px;
+      padding: 8px 14px;
       background-color: var(--obsidian);
       border-bottom: 1px solid var(--border-divider);
     }
     .nav-tab {
-      height: 40px;
-      border-radius: 13px;
-      padding: 0 8px;
+      height: 34px;
+      border-radius: 10px;
+      padding: 0 6px;
       font-family: var(--sans);
-      font-size: 13.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       border: 1px solid var(--border-emerald-tab);
       background-color: var(--obsidian);
       color: var(--emerald-tab);
@@ -422,30 +424,30 @@
       display: flex;
     }
 
-    /* Stationary Sub-headers */
+    /* Stationary Sub-headers (Compact 33px controls) */
     .sub-bar {
       flex-shrink: 0;
-      padding: 11px 14px;
+      padding: 9px 14px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background-color: var(--obsidian);
       border-bottom: 1px solid var(--border-divider);
     }
     .sub-bar.packs-sub {
       flex-direction: column;
       align-items: stretch;
-      gap: 10px;
+      gap: 8px;
     }
     .packs-sub-title {
       font-family: var(--sans);
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #7FE3BD;
     }
     .packs-sub-desc {
       font-family: var(--sans);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
       color: var(--emerald-muted);
       margin-top: 2px;
@@ -453,7 +455,7 @@
     .packs-sub-actions {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
     }
 
     .search-box {
@@ -465,20 +467,20 @@
     }
     .search-box svg {
       position: absolute;
-      left: 12px;
+      left: 11px;
       color: var(--emerald-muted);
       pointer-events: none;
     }
     .search-input {
       width: 100%;
-      height: 40px;
+      height: 33px;
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
-      border-radius: 12px;
-      padding: 0 12px 0 37px;
+      border-radius: 10px;
+      padding: 0 10px 0 33px;
       color: var(--mint-items);
       font-family: var(--sans);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       outline: none;
     }
@@ -487,15 +489,15 @@
     }
 
     .logs-badge {
-      height: 40px;
-      padding: 0 13px;
-      border-radius: 12px;
+      height: 33px;
+      padding: 0 11px;
+      border-radius: 10px;
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
       color: #85DFBC;
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -504,34 +506,34 @@
       flex-shrink: 0;
     }
 
-    /* Scrollable List Area ONLY (#000000 pure AMOLED) */
+    /* Scrollable List Area ONLY (#000000 pure AMOLED, clean hidden scrollbar) */
     .scroll-list {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 12px 14px 16px;
+      padding: 10px 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 9px;
       background-color: #000000;
+      scrollbar-width: none;
     }
-    .scroll-list::-webkit-scrollbar { width: 4px; }
-    .scroll-list::-webkit-scrollbar-thumb { background: #1C372E; border-radius: 99px; }
+    .scroll-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
-    /* Buttons */
+    /* Buttons (Compact 33px base, 28px pill actions) */
     .btn {
-      height: 40px;
-      padding: 0 14px;
-      border-radius: 12px;
+      height: 33px;
+      padding: 0 12px;
+      border-radius: 10px;
       font-family: var(--sans);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       border: 1px solid transparent;
       white-space: nowrap;
       flex-shrink: 0;
@@ -543,7 +545,8 @@
     .btn-gold-solid {
       background: var(--gold-grad);
       color: #08090D;
-      border-color: #F3DE9B;
+      border-color: #F5E3A3;
+      box-shadow: var(--gold-glow);
     }
     .btn-gold-outline {
       background-color: var(--obsidian);
@@ -571,54 +574,58 @@
       color: var(--rose);
     }
 
-    /* Cards (#08090D obsidian on #000000 AMOLED) */
+    /* Cards (#08090D obsidian on #000000 AMOLED — Compact 93px for Clients) */
     .card {
       background-color: var(--obsidian);
       border: 1px solid var(--border-emerald-card);
-      border-radius: 17px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* Client Card (Exact Match to 8197 / 8211) */
+    /* Client Card (Exact Match to 8225.jpg — Zero Overlap, Wide Clean Gap) */
     .client-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
     }
     .client-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow: hidden;
     }
     .client-name {
       font-family: var(--sans);
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       color: #EFD895;
       letter-spacing: -0.15px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .uid-chip {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       background-color: #000000;
       border: 1px solid var(--border-uid);
-      border-radius: 9px;
-      padding: 4px 9px;
+      border-radius: 7px;
+      padding: 3px 7px;
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 500;
       color: var(--mint-uid);
       cursor: pointer;
+      flex-shrink: 0;
     }
     .uid-chip.copied {
       border-color: var(--border-emerald-pill);
@@ -630,11 +637,11 @@
     }
 
     .bal-pill {
-      padding: 5px 13px;
+      padding: 4px 11px;
       border-radius: 999px;
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 13.5px;
+      font-size: 11.5px;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
@@ -648,7 +655,7 @@
       color: var(--rose);
     }
 
-    /* Single-Row Client Action Bar */
+    /* Single-Row Compact Client Action Bar (29px pills + 32px icon buttons) */
     .client-actions {
       display: flex;
       align-items: center;
@@ -658,30 +665,30 @@
     .client-actions-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
-      flex: 1;
     }
     .client-actions-left .btn {
-      height: 36px;
-      padding: 0 13px;
-      font-size: 12.5px;
+      height: 29px;
+      padding: 0 11px;
+      font-size: 11px;
       font-weight: 700;
+      gap: 5px;
       border-radius: 999px;
     }
     .client-actions-right {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .client-actions-right .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
     }
 
-    /* Pack Card (Exact Match to 8198) */
+    /* Pack Card (Exact Match to 8198.jpg) */
     .pack-top {
       display: flex;
       align-items: flex-start;
@@ -692,13 +699,13 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
       flex: 1;
     }
     .pack-name {
       font-family: var(--sans);
-      font-size: 16.5px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--gold-pack);
       white-space: nowrap;
@@ -706,25 +713,25 @@
     .pack-credit-pill {
       display: inline-flex;
       align-items: center;
-      padding: 4px 11px;
+      padding: 3px 10px;
       border-radius: 999px;
       background-color: var(--emerald-pill-bg-pack);
       border: 1px solid var(--border-emerald-pill);
       color: #81E5BF;
       font-family: var(--sans);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       line-height: 1.25;
     }
     .pack-price-pill {
-      padding: 6px 14px;
+      padding: 4px 12px;
       border-radius: 999px;
       background-color: var(--obsidian);
       border: 1px solid var(--border-gold-kpi);
       color: var(--gold-price);
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
@@ -733,25 +740,25 @@
       list-style: none;
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
-      border-radius: 13px;
-      padding: 11px 13px;
+      border-radius: 11px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .pack-items-box li {
       font-family: var(--sans);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--mint-items);
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
     }
     .pack-items-box li::before {
       content: "";
-      width: 4.5px;
-      height: 4.5px;
+      width: 4px;
+      height: 4px;
       border-radius: 50%;
       background-color: var(--mint-items);
       flex-shrink: 0;
@@ -760,54 +767,54 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 8px;
+      gap: 7px;
     }
     .pack-actions .btn {
-      height: 38px;
-      padding: 0 15px;
-      font-size: 13px;
-      border-radius: 12px;
+      height: 30px;
+      padding: 0 12px;
+      font-size: 11.5px;
+      border-radius: 9px;
     }
     .pack-actions .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
     }
 
-    /* History Card (Exact Match to 8199 / 8221) */
+    /* History Card (Exact Match to 8199.jpg) */
     .tx-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .tx-left {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
       flex: 1;
     }
     .tx-id-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
     .tx-id {
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: #7BE3BC;
     }
     .tx-badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-family: var(--sans);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 600;
     }
     .tx-badge.delivery {
@@ -822,7 +829,7 @@
     }
     .tx-client-line {
       font-family: var(--sans);
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #EFDC9F;
       word-break: break-word;
@@ -830,13 +837,13 @@
     .tx-client-uid {
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 13.5px;
+      font-size: 12px;
       font-weight: 600;
       color: #EFDC9F;
     }
     .tx-desc-line {
       font-family: var(--sans);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 500;
       color: #81E4BF;
     }
@@ -846,19 +853,19 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 4px;
+      gap: 3px;
     }
     .tx-amount {
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
     }
     .tx-transition {
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
       color: #50A083;
       white-space: nowrap;
@@ -868,55 +875,55 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 2px;
+      margin-top: 1px;
     }
     .tx-time {
       font-family: var(--mono);
       font-feature-settings: "zero" 1;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 500;
       color: var(--emerald-time);
     }
     .tx-btns {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .tx-btns .btn {
-      height: 36px;
-      padding: 0 13px;
-      font-size: 12.5px;
-      border-radius: 11px;
+      height: 30px;
+      padding: 0 11px;
+      font-size: 11.5px;
+      border-radius: 9px;
     }
     .tx-btns .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
     }
 
-    /* Stationary Footer */
+    /* Stationary Footer (Compact 32px) */
     .app-footer {
       flex-shrink: 0;
       background-color: var(--obsidian);
       border-top: 1px solid var(--border-divider);
-      padding: 10px 15px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: var(--sans);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 700;
     }
     .footer-left {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       color: #7EE2BD;
     }
     .footer-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background-color: #7EE2BD;
       display: inline-block;
@@ -924,12 +931,12 @@
     .footer-right {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       color: var(--gold-footer);
       letter-spacing: 0.2px;
     }
 
-    /* Modals (Exact Match to 8204, 8205, 8206, 8212–8222) */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -954,7 +961,7 @@
       max-height: 89dvh;
       background-color: var(--obsidian);
       border: 1px solid var(--border-gold-modal);
-      border-radius: 20px;
+      border-radius: 18px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -966,7 +973,7 @@
     }
     .modal-head {
       flex-shrink: 0;
-      padding: 16px 18px 14px;
+      padding: 14px 16px 12px;
       background-color: var(--obsidian);
       border-bottom: 1px solid var(--border-divider);
       display: flex;
@@ -979,14 +986,14 @@
     }
     .modal-title {
       font-family: var(--sans);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: #EFDC9E;
       line-height: 1.2;
     }
     .modal-subtitle {
       font-family: var(--sans);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
       color: #88E1BF;
       margin-top: 3px;
@@ -998,38 +1005,45 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 16px 18px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 12px;
       background-color: var(--obsidian);
+      scrollbar-width: none;
     }
+    .modal-body::-webkit-scrollbar { width: 0; height: 0; display: none; }
     .modal-foot {
       flex-shrink: 0;
-      padding: 4px 18px 16px;
+      padding: 4px 16px 15px;
       background-color: var(--obsidian);
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 10px;
+      gap: 9px;
+    }
+    .modal-foot .btn {
+      height: 36px;
+      padding: 0 15px;
+      font-size: 12.5px;
     }
     .modal-foot.split {
-      padding: 12px 18px 16px;
+      padding: 11px 16px 15px;
       border-top: 1px solid var(--border-divider);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    /* Form Controls (Exact Match to 8213, 8216, 8217, 8219) */
+    /* Form Controls */
     .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .field label {
       font-family: var(--sans);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: #85E1BF;
     }
@@ -1042,41 +1056,41 @@
       width: 100%;
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
-      border-radius: 12px;
-      padding: 11px 13px;
+      border-radius: 11px;
+      padding: 10px 12px;
       color: var(--mint-items);
       font-family: var(--sans);
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
     }
     .input:focus, .textarea:focus {
       border-color: var(--border-gold-kpi);
     }
     .textarea {
-      min-height: 110px;
+      min-height: 102px;
       resize: vertical;
       line-height: 1.45;
     }
 
-    /* Current Balance Bar (Add Advance Modal 8213) */
+    /* Current Balance Bar (Add Advance Modal) */
     .adv-bal-bar {
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
-      border-radius: 13px;
-      padding: 13px 14px;
+      border-radius: 12px;
+      padding: 12px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    /* Deliver Pack Selected Box (Exact Match to 8205 / 8214) */
+    /* Deliver Pack Selected Box */
     .deliver-picker-box {
       width: 100%;
       background-color: #000000;
       border: 1px solid var(--border-gold-kpi);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 13px;
+      padding: 11px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1085,13 +1099,13 @@
       text-align: left;
     }
     .choose-chip {
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 6px 11px;
+      border-radius: 9px;
       background-color: var(--surface-btn);
       border: 1px solid var(--border-emerald-btn);
       color: #81E2BF;
       font-family: var(--sans);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -1101,15 +1115,15 @@
     .deliver-contents-box {
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
-      border-radius: 14px;
-      padding: 13px 14px;
+      border-radius: 13px;
+      padding: 11px 13px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .deliver-contents-heading {
       font-family: var(--sans);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.5px;
       color: #4BD19F;
@@ -1119,10 +1133,10 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .deliver-contents-list li {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       color: var(--mint-items);
       display: flex;
@@ -1131,8 +1145,8 @@
     }
     .deliver-contents-list li::before {
       content: "";
-      width: 4.5px;
-      height: 4.5px;
+      width: 4px;
+      height: 4px;
       border-radius: 50%;
       background-color: var(--mint-items);
       flex-shrink: 0;
@@ -1140,47 +1154,47 @@
     .deliver-summary-box {
       background-color: var(--surface-btn);
       border: 1px solid var(--border-emerald-card);
-      border-radius: 14px;
-      padding: 13px 14px;
+      border-radius: 13px;
+      padding: 11px 13px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .summary-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
-    /* Pack Picker Cards (Exact Match to 8204 / 8215) */
+    /* Pack Picker Cards */
     .pack-option-card {
       width: 100%;
       background-color: #000000;
       border: 1px solid #153329;
-      border-radius: 14px;
-      padding: 13px 14px;
+      border-radius: 13px;
+      padding: 11px 13px;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .pack-option-card.selected {
       background-color: var(--obsidian);
       border-color: var(--border-gold-selected);
     }
     .selected-pill {
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       background-color: #0B2C25;
       color: #81E3C0;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
     }
 
-    /* Backup 2-Column Grid (Exact Match to 8212) */
+    /* Backup 2-Column Grid */
     .backup-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1196,19 +1210,19 @@
     .stat-tile {
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
-      border-radius: 12px;
-      padding: 9px 10px;
+      border-radius: 11px;
+      padding: 8px 9px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     /* Preview Canvas Frame */
     .png-frame {
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
-      border-radius: 15px;
-      padding: 10px;
+      border-radius: 14px;
+      padding: 9px;
     }
     .png-preview {
       width: 100%;
@@ -1221,16 +1235,16 @@
     #toast {
       position: fixed;
       left: 50%;
-      bottom: 62px;
+      bottom: 54px;
       transform: translateX(-50%) translateY(18px);
       z-index: 250;
       background-color: var(--obsidian);
       border: 1px solid var(--border-gold-selected);
       color: var(--gold-title);
-      padding: 9px 16px;
+      padding: 8px 15px;
       border-radius: 999px;
       font-family: var(--sans);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
@@ -1250,7 +1264,7 @@
       text-align: center;
       padding: 36px 16px;
       color: var(--emerald-muted);
-      font-size: 13px;
+      font-size: 12.5px;
     }
     .divider {
       height: 1px;
@@ -1260,12 +1274,12 @@
     .summary-box {
       background-color: #000000;
       border: 1px solid var(--border-emerald-card);
-      border-radius: 13px;
-      padding: 11px 13px;
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 12.5px;
+      font-size: 12px;
     }
   </style>
 </head>
@@ -1286,7 +1300,7 @@
     <div class="splash-sub">Client Advance, Pack &amp; Credit Ledger</div>
     <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
     <div class="splash-owner-pill">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E9D086" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E9D086" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg>
       Owner: Maruf Al Hasan
     </div>
   </div>
@@ -1299,7 +1313,7 @@
       <header class="app-header">
         <div class="brand-wrap">
           <div class="brand-logo">
-            <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
               <polygon points="32,6 54,19 54,45 32,58 10,45 10,19" stroke="#E5C058" stroke-width="4" fill="#08090D" stroke-linejoin="round"/>
               <polygon points="32,12 16,21.5 16,42.5 32,52" fill="#E8C663"/>
               <polygon points="34,23 50,32 34,45" fill="#32C78E"/>
@@ -1313,7 +1327,7 @@
           </div>
         </div>
         <button class="icon-btn cloud-btn" onclick="openBackupModal()" title="Backup & Update" aria-label="Backup">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
           </svg>
         </button>
@@ -1324,21 +1338,21 @@
         <div class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Clients</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5BC89F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BC89F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           </div>
           <span id="kpiClients" class="kpi-val">0</span>
         </div>
         <div class="kpi-card gold-kpi">
           <div class="kpi-top">
             <span class="kpi-label">Active Adv.</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EADAA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EADAA4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
           </div>
           <span id="kpiActiveAdv" class="kpi-val">€0.00</span>
         </div>
         <div class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Total Earn</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5BC89F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BC89F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
           </div>
           <span id="kpiTotalEarn" class="kpi-val">€0.00</span>
         </div>
@@ -1347,15 +1361,15 @@
       <!-- Stationary 3 Navigation Tabs -->
       <nav class="nav-tabs" role="tablist">
         <button class="nav-tab active" id="tabBtn-clients" onclick="switchTab('clients')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           Clients
         </button>
         <button class="nav-tab" id="tabBtn-packs" onclick="switchTab('packs')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
           Packs
         </button>
         <button class="nav-tab" id="tabBtn-history" onclick="switchTab('history')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
           History
         </button>
       </nav>
@@ -1364,11 +1378,11 @@
       <section id="panel-clients" class="tab-panel active">
         <div class="sub-bar">
           <div class="search-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
             <input id="clientSearch" class="search-input" type="text" placeholder="Search client name or UID..." oninput="renderClients()" />
           </div>
           <button class="btn btn-gold-solid" onclick="openClientForm()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
             Add Client
           </button>
         </div>
@@ -1400,7 +1414,7 @@
       <section id="panel-history" class="tab-panel">
         <div class="sub-bar">
           <div class="search-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
             <input id="historySearch" class="search-input" type="text" placeholder="Search transaction ID, client, UID, or pack..." oninput="renderHistory()" />
           </div>
           <div id="historyLogsCount" class="logs-badge">0 Logs</div>
@@ -1415,7 +1429,7 @@
           Digital Hub
         </span>
         <span class="footer-right">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E9D086" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E9D086" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"></path><path d="M5 21h14"></path></svg>
           OWNER • Maruf Al Hasan
         </span>
       </footer>
@@ -1542,7 +1556,7 @@
       <div class="modal-foot">
         <button class="btn btn-pill btn-dark-emerald" onclick="closeModal('deliverModal')">Cancel</button>
         <button class="btn btn-pill btn-gold-solid" onclick="submitPackDelivery()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
           Deliver &amp; Receipt
         </button>
       </div>
@@ -1621,7 +1635,7 @@
       </div>
       <div class="modal-foot split">
         <button class="btn btn-gold-solid" style="width:100%;height:44px;border-radius:13px;" onclick="shareGeneratedPNG()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
           Share PNG
         </button>
         <button class="btn btn-dark-emerald" style="width:100%;height:44px;border-radius:13px;" onclick="downloadGeneratedPNG()">
@@ -1648,7 +1662,7 @@
             Export JSON
           </button>
           <button class="btn btn-gold-solid" style="width:100%;height:44px;border-radius:13px;" onclick="document.getElementById('importFileInput').click()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             Import JSON
           </button>
         </div>
@@ -2002,7 +2016,7 @@
                 <span class="client-name">${escapeHtml(c.name)}</span>
                 <button type="button" class="uid-chip" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)" title="Copy UID" aria-label="Copy UID">
                   <span>${escapeHtml(c.uid || 'N/A')}</span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                 </button>
               </div>
               <span class="bal-pill ${isDue ? 'due' : ''}">${formatEuro(c.advanceBalance, true)}</span>
@@ -2010,20 +2024,20 @@
             <div class="client-actions">
               <div class="client-actions-left">
                 <button class="btn btn-pill btn-dark-emerald" onclick="openAdvanceModal('${escapeHtml(c.id)}')">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
                   Add Advance
                 </button>
                 <button class="btn btn-pill btn-gold-solid" onclick="openDeliverModal('${escapeHtml(c.id)}')">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
                   Deliver Pack
                 </button>
               </div>
               <div class="client-actions-right">
                 <button class="icon-btn emerald" onclick="openClientForm('${escapeHtml(c.id)}')" title="Edit Client" aria-label="Edit Client">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
                 </button>
                 <button class="icon-btn rose" onclick="confirmDeleteClient('${escapeHtml(c.id)}')" title="Delete Client" aria-label="Delete Client">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                 </button>
               </div>
             </div>
@@ -2397,14 +2411,14 @@
           </ul>
           <div class="pack-actions">
             <button class="btn btn-gold-outline" onclick="openSinglePackPromoPNG('${escapeHtml(p.id)}')">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5BC89F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5BC89F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
               Promo
             </button>
             <button class="icon-btn emerald" onclick="openPackForm('${escapeHtml(p.id)}')" title="Edit Pack" aria-label="Edit Pack">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
             </button>
             <button class="icon-btn rose" onclick="confirmDeletePack('${escapeHtml(p.id)}')" title="Delete Pack" aria-label="Delete Pack">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
             </button>
           </div>
         </div>
@@ -2523,11 +2537,11 @@
               <span class="tx-time">${escapeHtml(toDisplayUTC(t.date))}</span>
               <div class="tx-btns">
                 <button class="btn btn-receipt" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F1E7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 17.5v-11"></path></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F1E7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 17.5v-11"></path></svg>
                   Receipt
                 </button>
                 <button class="icon-btn rose" onclick="confirmUndoTransaction('${escapeHtml(t.id)}')" title="Undo Transaction" aria-label="Undo Transaction">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
                 </button>
               </div>
             </div>
