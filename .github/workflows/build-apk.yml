@@ -47,6 +47,7 @@ jobs:
 
           mkdir -p android-app/app/src/main/java/com/maruf/digitalhub
           mkdir -p android-app/app/src/main/res/values
+          mkdir -p android-app/app/src/main/res/values-v29
           mkdir -p android-app/app/src/main/res/mipmap-anydpi-v26
           mkdir -p android-app/app/src/main/res/drawable-xxxhdpi
           mkdir -p android-app/app/src/main/res/mipmap-mdpi
@@ -63,7 +64,6 @@ jobs:
               cx, cy = S / 2, S / 2
               u = (S / 1024.0) * scale
 
-              # Top Metallic Gold Diamond
               top_poly = [
                   (cx, cy - 235 * u),
                   (cx + 260 * u, cy - 95 * u),
@@ -73,7 +73,6 @@ jobs:
               draw.polygon(top_poly, fill=(212, 175, 55, 58), outline=(243, 213, 120, 255))
               draw.line(top_poly + [top_poly[0]], fill=(243, 213, 120, 255), width=max(2, int(34 * u)), joint="curve")
 
-              # Middle Gold Chevron
               mid_pts = [
                   (cx - 255 * u, cy + 25 * u),
                   (cx, cy + 160 * u),
@@ -81,7 +80,6 @@ jobs:
               ]
               draw.line(mid_pts, fill=(212, 175, 55, 255), width=max(2, int(36 * u)), joint="curve")
 
-              # Bottom Emerald Green Chevron
               bot_pts = [
                   (cx - 255 * u, cy + 135 * u),
                   (cx, cy + 270 * u),
@@ -170,8 +168,8 @@ jobs:
                   applicationId 'com.maruf.digitalhub'
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName '27.0'
+                  versionCode 2
+                  versionName '27.1'
               }
               buildTypes {
                   debug {
@@ -185,7 +183,7 @@ jobs:
           }
           EOF
 
-          # 3. Android Resources & Manifest
+          # 3. Android Resources & Manifest (Force Dark Disabled for True AMOLED Colors)
           cat << 'EOF' > android-app/app/src/main/res/values/colors.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
@@ -201,6 +199,18 @@ jobs:
                   <item name="android:windowBackground">@color/amoled_black</item>
                   <item name="android:statusBarColor">@color/amoled_black</item>
                   <item name="android:navigationBarColor">@color/amoled_black</item>
+              </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values-v29/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar">
+                  <item name="android:windowBackground">@color/amoled_black</item>
+                  <item name="android:statusBarColor">@color/amoled_black</item>
+                  <item name="android:navigationBarColor">@color/amoled_black</item>
+                  <item name="android:forceDarkAllowed">false</item>
               </style>
           </resources>
           EOF
@@ -243,7 +253,7 @@ jobs:
           </manifest>
           EOF
 
-          # 4. Native Android MainActivity
+          # 4. Native Android MainActivity (Force Dark & Algorithmic Darkening Disabled)
           cat << 'EOF' > android-app/app/src/main/java/com/maruf/digitalhub/MainActivity.java
           package com.maruf.digitalhub;
 
@@ -283,15 +293,22 @@ jobs:
               private ValueCallback<Uri[]> filePathCallback;
               private long lastBackPress = 0L;
 
+              @SuppressWarnings("deprecation")
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
                   getWindow().setStatusBarColor(Color.BLACK);
                   getWindow().setNavigationBarColor(Color.BLACK);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      getWindow().getDecorView().setForceDarkAllowed(false);
+                  }
 
                   webView = new WebView(this);
                   webView.setBackgroundColor(Color.BLACK);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      webView.setForceDarkAllowed(false);
+                  }
                   setContentView(webView);
 
                   WebSettings s = webView.getSettings();
@@ -306,6 +323,12 @@ jobs:
                   s.setBuiltInZoomControls(false);
                   s.setDisplayZoomControls(false);
                   s.setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      s.setAlgorithmicDarkeningAllowed(false);
+                  } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      s.setForceDark(WebSettings.FORCE_DARK_OFF);
+                  }
 
                   webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
@@ -531,5 +554,5 @@ jobs:
           else
             gh release create v1.0 DigitalHub.apk \
               --title "Digital Hub Android App" \
-              --notes "Digital Hub Android APK with custom AMOLED & Metallic Gold icon. Syncs live with GitHub Pages for zero-uninstall updates."
+              --notes "Digital Hub Android APK with custom AMOLED & Metallic Gold icon and Force Dark disabled for accurate colors."
           fi
