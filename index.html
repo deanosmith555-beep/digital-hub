@@ -2069,23 +2069,6 @@
       ctx.closePath();
     }
 
-    function wrapCanvasLines(ctx, text, maxW) {
-      const words = String(text || '').split(' ');
-      const lines = [];
-      let cur = '';
-      for (const word of words) {
-        const test = cur ? `${cur} ${word}` : word;
-        if (ctx.measureText(test).width > maxW && cur) {
-          lines.push(cur);
-          cur = word;
-        } else {
-          cur = test;
-        }
-      }
-      if (cur) lines.push(cur);
-      return lines;
-    }
-
     function openTransactionReceipt(txId) {
       const tx = state.transactions.find(x => x.id === txId);
       if (!tx) return;
@@ -2099,11 +2082,9 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // Pure AMOLED background
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, W, H);
 
-      // Outer Obsidian Frame
       drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 34);
       ctx.fillStyle = '#08090C';
       ctx.fill();
@@ -2111,7 +2092,6 @@
       ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
       ctx.stroke();
 
-      // Header
       ctx.fillStyle = '#F3D578';
       ctx.font = '800 52px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.fillText('DIGITAL HUB', 90, 134);
@@ -2120,7 +2100,6 @@
       ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.fillText(isDel ? 'WEEKLY PACK DELIVERY RECEIPT' : 'ADVANCE DEPOSIT RECEIPT', 90, 178);
 
-      // TX ID & UTC Timestamp (Right aligned)
       ctx.textAlign = 'right';
       ctx.fillStyle = '#F4F5F7';
       ctx.font = '700 26px ui-monospace, Menlo, monospace';
@@ -2130,7 +2109,6 @@
       ctx.fillText(toDisplayUTC(tx.date), W - 90, 172);
       ctx.textAlign = 'left';
 
-      // Gold Divider
       ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -2138,7 +2116,6 @@
       ctx.lineTo(W - 90, 214);
       ctx.stroke();
 
-      // Client Card
       drawRoundedRect(ctx, 90, 246, W - 180, 148, 22);
       ctx.fillStyle = '#0D1016';
       ctx.fill();
@@ -2196,7 +2173,6 @@
         y += packBoxH + 34;
       }
 
-      // Monetary Summary Card (STRICTLY Emerald Green #34D399 or Rose Red #FB7185 for all monetary figures)
       drawRoundedRect(ctx, 90, y, W - 180, 290, 22);
       ctx.fillStyle = '#0D1016';
       ctx.fill();
@@ -2236,7 +2212,6 @@
       const newColor = tx.newBalance < 0 ? '#FB7185' : '#34D399';
       drawMoneyRow(tx.newBalance < 0 ? 'Remaining Due Balance' : 'Remaining Balance', formatEuro(tx.newBalance, true), newColor, y + 236, true);
 
-      // Bottom-Right Right-Aligned Owner Only
       ctx.textAlign = 'right';
       ctx.fillStyle = '#F3D578';
       ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -2285,7 +2260,6 @@
       ctx.fillText(formatUTC(new Date()), W - 90, 134);
       ctx.textAlign = 'left';
 
-      // Pack Banner
       drawRoundedRect(ctx, 90, 224, W - 180, 174, 24);
       ctx.fillStyle = '#0D1016';
       ctx.fill();
@@ -2307,7 +2281,6 @@
       ctx.fillText(formatEuro(p.price, false), W - 128, 324);
       ctx.textAlign = 'left';
 
-      // Items List
       const listH = 104 + p.items.length * 56;
       drawRoundedRect(ctx, 90, 430, W - 180, listH, 24);
       ctx.fillStyle = '#0D1016';
@@ -2331,7 +2304,6 @@
         iy += 56;
       }
 
-      // Bottom-Right Right-Aligned Owner Only
       ctx.textAlign = 'right';
       ctx.fillStyle = '#F3D578';
       ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -2418,7 +2390,6 @@
         y += cardH + 26;
       }
 
-      // Bottom-Right Right-Aligned Owner Only
       ctx.textAlign = 'right';
       ctx.fillStyle = '#F3D578';
       ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
