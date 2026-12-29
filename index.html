@@ -1,537 +1,2638 @@
-name: Build Digital Hub APK
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Digital Hub</title>
+  <style>
+    :root {
+      --amoled: #000000;
+      --obsidian: #08090C;
+      --card: #0C0E13;
+      --card-elev: #11141B;
+      --border: #181B24;
+      --border-soft: #14171F;
+      --gold: #D4AF37;
+      --gold-bright: #F3D578;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --gold-border: rgba(212, 175, 55, 0.34);
+      --emerald: #34D399;
+      --emerald-dim: rgba(52, 211, 153, 0.12);
+      --emerald-border: rgba(52, 211, 153, 0.32);
+      --rose: #FB7185;
+      --rose-dim: rgba(251, 113, 133, 0.12);
+      --rose-border: rgba(251, 113, 133, 0.32);
+      --text: #F4F5F7;
+      --muted: #8E95A5;
+    }
 
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/build-apk.yml'
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-permissions:
-  contents: write
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--amoled);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.35;
+      overscroll-behavior: none;
+    }
 
-jobs:
-  build-apk:
-    runs-on: ubuntu-latest
+    /* Full-Screen Safe-Area AMOLED Frame */
+    .amoled-safe-frame {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: var(--amoled);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 4px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+      padding-left: calc(env(safe-area-inset-left, 0px) + 4px);
+      padding-right: calc(env(safe-area-inset-right, 0px) + 4px);
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
 
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+    .amoled-shell-frame {
+      width: 100%;
+      max-width: 540px;
+      height: 100%;
+      background: var(--obsidian);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--amoled);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-badge {
+      width: 66px;
+      height: 66px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #12151C, #060709);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.18);
+    }
+    .splash-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .splash-owner {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--emerald);
+      letter-spacing: 0.6px;
+    }
+    .splash-bar-track {
+      width: 170px;
+      height: 4px;
+      border-radius: 999px;
+      background: #14171F;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--gold-bright));
+      border-radius: 999px;
+      animation: splashLoad 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashLoad {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
 
-      - name: Set up Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
+    /* Header */
+    .app-header {
+      flex-shrink: 0;
+      background: var(--amoled);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: var(--emerald);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.gold { color: var(--gold-bright); border-color: var(--gold-border); background: var(--gold-dim); }
+    .icon-btn.emerald { color: var(--emerald); border-color: var(--emerald-border); background: var(--emerald-dim); }
+    .icon-btn.rose { color: var(--rose); border-color: var(--rose-border); background: var(--rose-dim); }
 
-      - name: Install Pillow for App Icon Generation
-        run: python3 -m pip install --quiet pillow
+    /* KPI Strip */
+    .kpi-grid {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 12px 8px;
+      background: var(--obsidian);
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .kpi-val {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+    .text-gold { color: var(--gold-bright); }
+    .text-emerald { color: var(--emerald); }
+    .text-rose { color: var(--rose); }
+    .text-muted { color: var(--muted); }
 
-      - name: Generate Android App Project & Custom Digital Hub Icon
-        run: |
-          set -e
-          OWNER="${GITHUB_REPOSITORY%%/*}"
-          REPO="${GITHUB_REPOSITORY#*/}"
-          OWNER_LOWER=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
-          REPO_LOWER=$(echo "$REPO" | tr '[:upper:]' '[:lower:]')
-          if [ "$REPO_LOWER" = "${OWNER_LOWER}.github.io" ]; then
-            APP_URL="https://${OWNER_LOWER}.github.io/"
-          else
-            APP_URL="https://${OWNER_LOWER}.github.io/${REPO}/"
-          fi
-          echo "Target GitHub Pages URL: $APP_URL"
+    /* Navigation Tabs */
+    .nav-tabs {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 0 12px 8px;
+      background: var(--obsidian);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-tab {
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      border-color: var(--gold-border);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.10));
+      color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.12);
+    }
 
-          mkdir -p android-app/app/src/main/java/com/maruf/digitalhub
-          mkdir -p android-app/app/src/main/res/values
-          mkdir -p android-app/app/src/main/res/mipmap-anydpi-v26
-          mkdir -p android-app/app/src/main/res/drawable-xxxhdpi
-          mkdir -p android-app/app/src/main/res/mipmap-mdpi
-          mkdir -p android-app/app/src/main/res/mipmap-hdpi
-          mkdir -p android-app/app/src/main/res/mipmap-xhdpi
-          mkdir -p android-app/app/src/main/res/mipmap-xxhdpi
-          mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
+    /* Tab Panels */
+    .tab-panel {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
 
-          # 1. Generate HD AMOLED + Metallic Gold App Icons
-          cat << 'PYEOF' > make_icons.py
-          from PIL import Image, ImageDraw
+    /* Sub-headers (Stationary) */
+    .sub-bar {
+      flex-shrink: 0;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--obsidian);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .search-box {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 34px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0 10px 0 31px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--gold-border);
+    }
 
-          def draw_emblem(draw, S, scale=1.0):
-              cx, cy = S / 2, S / 2
-              u = (S / 1024.0) * scale
+    /* Scrollable List Area */
+    .scroll-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .scroll-list::-webkit-scrollbar { width: 4px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: #232734; border-radius: 99px; }
 
-              # Top Metallic Gold Diamond
-              top_poly = [
-                  (cx, cy - 235 * u),
-                  (cx + 260 * u, cy - 95 * u),
-                  (cx, cy + 45 * u),
-                  (cx - 260 * u, cy - 95 * u),
-              ]
-              draw.polygon(top_poly, fill=(212, 175, 55, 58), outline=(243, 213, 120, 255))
-              draw.line(top_poly + [top_poly[0]], fill=(243, 213, 120, 255), width=max(2, int(34 * u)), joint="curve")
+    /* Buttons */
+    .btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold {
+      background: var(--gold-dim);
+      border-color: var(--gold-border);
+      color: var(--gold-bright);
+    }
+    .btn-gold-solid {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #050608;
+      border-color: var(--gold-bright);
+    }
+    .btn-emerald {
+      background: var(--emerald-dim);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+    .btn-emerald-solid {
+      background: var(--emerald);
+      color: #04130D;
+      border-color: var(--emerald);
+    }
+    .btn-rose {
+      background: var(--rose-dim);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+    .btn-dark {
+      background: var(--card-elev);
+      border-color: var(--border);
+      color: var(--text);
+    }
 
-              # Middle Gold Chevron
-              mid_pts = [
-                  (cx - 255 * u, cy + 25 * u),
-                  (cx, cy + 160 * u),
-                  (cx + 255 * u, cy + 25 * u),
-              ]
-              draw.line(mid_pts, fill=(212, 175, 55, 255), width=max(2, int(36 * u)), joint="curve")
+    /* Compact Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
 
-              # Bottom Emerald Green Chevron
-              bot_pts = [
-                  (cx - 255 * u, cy + 135 * u),
-                  (cx, cy + 270 * u),
-                  (cx + 255 * u, cy + 135 * u),
-              ]
-              draw.line(bot_pts, fill=(52, 211, 153, 255), width=max(2, int(36 * u)), joint="curve")
+    /* Client Card */
+    .client-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .client-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .client-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.15px;
+      word-break: break-word;
+    }
+    .uid-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .uid-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #06070A;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .uid-copy-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card-elev);
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .uid-copy-btn.copied {
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+      background: var(--emerald-dim);
+    }
+    .client-bal-wrap {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .client-bal-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .client-bal {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
 
-          def create_full_icon():
-              S = 1024
-              img = Image.new("RGBA", (S, S), (0, 0, 0, 255))
-              draw = ImageDraw.Draw(img, "RGBA")
+    /* Single-Row Compact Client Action Bar */
+    .client-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .client-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .client-actions-left .btn {
+      flex: 1;
+      height: 31px;
+      padding: 0 8px;
+      font-size: 11.5px;
+    }
+    .client-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .client-actions-right .icon-btn {
+      width: 31px;
+      height: 31px;
+    }
 
-              # Subtle Metallic Gold Center Glow
-              for r in range(380, 40, -18):
-                  alpha = int(28 * (1 - r / 400.0))
-                  draw.ellipse([512 - r, 512 - r, 512 + r, 512 + r], fill=(212, 175, 55, alpha))
+    /* Pack Card */
+    .pack-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pack-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+    .pack-credits {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+    .pack-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--emerald);
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      border-radius: 8px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+    .pack-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 6px 8px;
+      background: #07080B;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+    }
+    .pack-items li {
+      font-size: 12px;
+      color: #D2D6DF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pack-items li::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+    .pack-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
 
-              # Obsidian Rounded Frame with Metallic Gold Border
-              draw.rounded_rectangle([72, 72, 952, 952], radius=210, fill=(10, 12, 17, 255), outline=(212, 175, 55, 210), width=16)
-              draw_emblem(draw, S, scale=0.86)
-              return img
+    /* History Card */
+    .tx-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tx-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .tx-badge.delivery {
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+    }
+    .tx-badge.deposit {
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+    }
+    .tx-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .tx-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #07080B;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+    .tx-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
 
-          def create_adaptive_foreground():
-              S = 1024
-              img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-              draw = ImageDraw.Draw(img, "RGBA")
-              draw.rounded_rectangle([224, 224, 800, 800], radius=145, fill=(11, 13, 18, 255), outline=(212, 175, 55, 220), width=12)
-              draw_emblem(draw, S, scale=0.58)
-              return img
+    /* Footer (Stationary) */
+    .app-footer {
+      flex-shrink: 0;
+      background: var(--amoled);
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .footer-brand { color: var(--muted); }
+    .footer-owner { color: var(--gold-bright); }
 
-          full_icon = create_full_icon()
-          densities = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    #packPickerPopupModal { z-index: 80; }
+    #receiptModal { z-index: 90; }
+    #confirmModal { z-index: 100; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      background: var(--obsidian);
+      border: 1px solid var(--gold-border);
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85);
+    }
+    .modal-head {
+      flex-shrink: 0;
+      padding: 12px 14px;
+      background: var(--amoled);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .modal-foot {
+      flex-shrink: 0;
+      padding: 11px 14px;
+      background: var(--amoled);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .input, .textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+      font-family: inherit;
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--gold-border);
+    }
+    .textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    /* Floating Pack Picker Trigger & Options */
+    .picker-trigger {
+      width: 100%;
+      min-height: 44px;
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .pack-option-card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pack-option-card.selected {
+      border-color: var(--gold-border);
+      background: var(--gold-dim);
+    }
+
+    /* Profile Stat Tiles */
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .stat-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Preview Canvas Image */
+    .png-preview {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      display: block;
+      background: var(--amoled);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 62px;
+      transform: translateX(-50%) translateY(18px);
+      z-index: 250;
+      background: #0D1016;
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    #toast.emerald { border-color: var(--emerald-border); color: var(--emerald); }
+    #toast.rose { border-color: var(--rose-border); color: var(--rose); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    .summary-box {
+      background: #07080B;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3-Second Pure AMOLED Splash Screen -->
+  <div id="splashScreen" aria-hidden="false">
+    <div class="splash-badge">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 17 12 22 22 17"></polyline>
+        <polyline points="2 12 12 17 22 12"></polyline>
+      </svg>
+    </div>
+    <div class="splash-title">Digital Hub</div>
+    <div class="splash-owner">Owner: Maruf Al Hasan</div>
+    <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
+  </div>
+
+  <!-- Full-Screen Safe-Area AMOLED Frame -->
+  <div class="amoled-safe-frame">
+    <div class="amoled-shell-frame">
+
+      <!-- Stationary Header -->
+      <header class="app-header">
+        <div class="brand-wrap">
+          <div class="brand-logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Digital Hub</div>
+            <div class="brand-sub">UTC+0 LEDGER • v27</div>
+          </div>
+        </div>
+        <button class="icon-btn gold" onclick="openBackupModal()" title="Cloud Backup & Update" aria-label="Cloud Backup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Stationary 3 KPI Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Clients</span>
+          <span id="kpiClients" class="kpi-val text-gold">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Active Adv.</span>
+          <span id="kpiActiveAdv" class="kpi-val text-emerald">€0.00</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Earn</span>
+          <span id="kpiTotalEarn" class="kpi-val text-gold">€0.00</span>
+        </div>
+      </section>
+
+      <!-- Stationary 3 Navigation Tabs -->
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" id="tabBtn-clients" onclick="switchTab('clients')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Clients
+        </button>
+        <button class="nav-tab" id="tabBtn-packs" onclick="switchTab('packs')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+          Packs
+        </button>
+        <button class="nav-tab" id="tabBtn-history" onclick="switchTab('history')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          History
+        </button>
+      </nav>
+
+      <!-- CLIENTS PANEL -->
+      <section id="panel-clients" class="tab-panel active">
+        <div class="sub-bar">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="clientSearch" class="search-input" type="text" placeholder="Search client or UID..." oninput="renderClients()" />
+          </div>
+          <button class="btn btn-gold" onclick="openClientForm()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+            Client
+          </button>
+        </div>
+        <div id="clientsList" class="scroll-list"></div>
+      </section>
+
+      <!-- PACKS PANEL -->
+      <section id="panel-packs" class="tab-panel">
+        <div class="sub-bar" style="justify-content:space-between;">
+          <button class="btn btn-emerald" onclick="openAllCatalogPNG()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+            Share All Catalog
+          </button>
+          <button class="btn btn-gold" onclick="openPackForm()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+            Pack
+          </button>
+        </div>
+        <div id="packsList" class="scroll-list"></div>
+      </section>
+
+      <!-- HISTORY PANEL -->
+      <section id="panel-history" class="tab-panel">
+        <div class="sub-bar">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="historySearch" class="search-input" type="text" placeholder="Search TX, client, pack..." oninput="renderHistory()" />
+          </div>
+        </div>
+        <div id="historyList" class="scroll-list"></div>
+      </section>
+
+      <!-- Stationary Footer -->
+      <footer class="app-footer">
+        <span class="footer-brand">Digital Hub</span>
+        <span class="footer-owner">OWNER • Maruf Al Hasan</span>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Client -->
+  <div id="clientModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="clientModalTitle" class="modal-title">Add Client</span>
+        <button class="icon-btn" onclick="closeModal('clientModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editClientId" />
+        <div class="field">
+          <label>Client Name</label>
+          <input id="cName" class="input" type="text" placeholder="e.g. Unstable One" />
+        </div>
+        <div class="field">
+          <label>Game UID</label>
+          <input id="cUid" class="input" type="text" placeholder="e.g. 1635631" />
+        </div>
+        <div class="field">
+          <label>Phone / Contact (Optional)</label>
+          <input id="cPhone" class="input" type="text" placeholder="Optional" />
+        </div>
+        <div class="field" id="initialAdvanceWrap">
+          <label>Initial Advance Balance (€)</label>
+          <input id="cAdvance" class="input" type="number" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-dark" onclick="closeModal('clientModal')">Cancel</button>
+        <button class="btn btn-gold-solid" onclick="saveClient()">Save Client</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Player Profile Details -->
+  <div id="clientProfileModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">Player Profile</span>
+        <button class="icon-btn" onclick="closeModal('clientProfileModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="clientProfileBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Advance -->
+  <div id="advanceModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">Add Advance Payment</span>
+        <button class="icon-btn" onclick="closeModal('advanceModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="advClientId" />
+        <div id="advClientInfo" class="summary-box"></div>
+        <div class="field">
+          <label>Deposit Amount (€)</label>
+          <input id="advAmount" class="input" type="number" step="0.01" min="0.01" placeholder="e.g. 50" oninput="updateAdvancePreview()" />
+        </div>
+        <div id="advPreviewBox" class="summary-box"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-dark" onclick="closeModal('advanceModal')">Cancel</button>
+        <button class="btn btn-emerald-solid" onclick="submitAdvance()">Confirm Deposit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Deliver Weekly Pack -->
+  <div id="deliverModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">Deliver Weekly Pack</span>
+        <button class="icon-btn" onclick="closeModal('deliverModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="delClientId" />
+        <input type="hidden" id="delPackId" />
+        <div id="delClientInfo" class="summary-box"></div>
+        <div class="field">
+          <label>Select Pack</label>
+          <button type="button" class="picker-trigger" onclick="openPackPickerPopup()">
+            <span id="delSelectedPackText">Choose a pack...</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F3D578" stroke-width="2.2"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+        </div>
+        <div id="delPreviewBox" class="summary-box"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-dark" onclick="closeModal('deliverModal')">Cancel</button>
+        <button class="btn btn-gold-solid" onclick="submitPackDelivery()">Confirm Delivery</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTERED FLOATING POP-UP PACK PICKER (z-index: 80) -->
+  <div id="packPickerPopupModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">Select Weekly Pack</span>
+        <button class="icon-btn" onclick="closeModal('packPickerPopupModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="packPickerList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Pack -->
+  <div id="packModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="packModalTitle" class="modal-title">Add Pack</span>
+        <button class="icon-btn" onclick="closeModal('packModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editPackId" />
+        <div class="field">
+          <label>Pack Name</label>
+          <input id="pName" class="input" type="text" placeholder="e.g. Pack 6" />
+        </div>
+        <div class="field">
+          <label>Price (€)</label>
+          <input id="pPrice" class="input" type="number" step="0.01" placeholder="e.g. 20" />
+        </div>
+        <div class="field">
+          <label>In-Game Credits ($)</label>
+          <input id="pCredits" class="input" type="text" placeholder="e.g. $40 (Frontier $20 + Voucher $20)" />
+        </div>
+        <div class="field">
+          <label>Included Items (One per line)</label>
+          <textarea id="pItems" class="textarea" placeholder="5,000 Gold&#10;120-Hour Speedups"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-dark" onclick="closeModal('packModal')">Cancel</button>
+        <button class="btn btn-gold-solid" onclick="savePack()">Save Pack</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Image-Only Receipt / Catalog PNG Viewer -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="receiptModalTitle" class="modal-title">Receipt PNG</span>
+        <button class="icon-btn" onclick="closeModal('receiptModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <img id="pngPreviewImg" class="png-preview" alt="Generated HD PNG" />
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button class="btn btn-emerald" style="flex:1;" onclick="shareGeneratedPNG()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          Share PNG
+        </button>
+        <button class="btn btn-gold-solid" style="flex:1;" onclick="downloadGeneratedPNG()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Save PNG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Minimal Cloud Backup & Zero-Uninstall Update -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">Cloud Backup & Update</span>
+        <button class="icon-btn" onclick="closeModal('backupModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <button class="btn btn-emerald" style="width:100%;height:40px;" onclick="exportBackupJSON()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Export JSON
+        </button>
+        <button class="btn btn-gold" style="width:100%;height:40px;" onclick="document.getElementById('importFileInput').click()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Import JSON
+        </button>
+        <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
+
+        <div class="divider"></div>
+
+        <button class="btn btn-emerald" style="width:100%;height:40px;" onclick="updateAppInPlace()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+          Update App (Keep Data)
+        </button>
+        <button class="btn btn-gold" style="width:100%;height:40px;" onclick="toggleHtmlUpdater()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          Apply New HTML Code
+        </button>
+
+        <div id="htmlUpdaterBox" style="display:none;flex-direction:column;gap:8px;padding-top:4px;">
+          <button class="btn btn-dark" style="width:100%;" onclick="document.getElementById('htmlFileInput').click()">Select Updated .html File</button>
+          <input id="htmlFileInput" type="file" accept=".html,text/html" style="display:none;" onchange="loadHtmlUpdateFile(event)" />
+          <textarea id="htmlCodePaste" class="textarea" placeholder="Or paste full updated index.html code here..."></textarea>
+          <button class="btn btn-gold-solid" style="width:100%;" onclick="applyCustomHtmlUpdate()">Apply & Reload (Keep Data)</button>
+          <button id="clearOverrideBtn" class="btn btn-rose" style="width:100%;display:none;" onclick="clearCustomHtmlOverride()">Reset Custom HTML Override</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmation -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="confirmTitle" class="modal-title">Confirm Action</span>
+        <button class="icon-btn" onclick="closeModal('confirmModal')" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size:13.5px;color:#D4D8E2;line-height:1.5;"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-dark" onclick="closeModal('confirmModal')">Cancel</button>
+        <button id="confirmActionBtn" class="btn btn-rose">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* Zero-Uninstall Custom HTML Override Loader */
+    (function checkCustomHtmlOverride() {
+      try {
+        const overrideKey = 'digital_hub_custom_html_override';
+        if (window.__DH_CUSTOM_BOOTED__) return;
+        const customHtml = localStorage.getItem(overrideKey);
+        if (customHtml && customHtml.trim().toLowerCase().includes('<!doctype html')) {
+          const appliedVersion = localStorage.getItem('digital_hub_custom_html_ts');
+          if (appliedVersion) {
+            window.__DH_CUSTOM_BOOTED__ = true;
+            document.open();
+            document.write(customHtml);
+            document.close();
           }
-          for folder, sz in densities.items():
-              resized = full_icon.resize((sz, sz), Image.LANCZOS)
-              resized.save(f"android-app/app/src/main/res/{folder}/ic_launcher.png")
-              resized.save(f"android-app/app/src/main/res/{folder}/ic_launcher_round.png")
+        }
+      } catch (e) {}
+    })();
 
-          fg = create_adaptive_foreground().resize((432, 432), Image.LANCZOS)
-          fg.save("android-app/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png")
-          PYEOF
-          python3 make_icons.py
+    const APP_VERSION = 'v27';
+    const STORAGE_KEY = 'digital_hub_v27';
+    const SNAPSHOT_KEYS = [
+      'digital_hub_v27_snapshot',
+      'digital_hub_v26_snapshot',
+      'digital_hub_v25_snapshot',
+      'digital_hub_v24_snapshot',
+      'digital_hub_v23_snapshot',
+      'digital_hub_v22_snapshot',
+      'digital_hub_v21_snapshot',
+      'digital_hub_v20_snapshot',
+      'digital_hub_v19_snapshot',
+      'digital_hub_v18_snapshot',
+      'digital_hub_v17_snapshot',
+      'digital_hub_v16_snapshot',
+      'digital_hub_v15_snapshot'
+    ];
+    const LEGACY_KEYS = [
+      'digital_hub_v26',
+      'digital_hub_v25',
+      'digital_hub_v24',
+      'digital_hub_v23',
+      'digital_hub_v22',
+      'digital_hub_v21',
+      'digital_hub_v20',
+      'digital_hub_v19',
+      'digital_hub_v18',
+      'digital_hub_v17',
+      'digital_hub_v16',
+      'digital_hub_v15'
+    ];
+    const DAILY_BACKUP_KEY = 'digital_hub_daily_auto_backups';
 
-          # 2. Gradle Configuration
-          cat << 'EOF' > android-app/settings.gradle
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
+    const SEED_DATA = {
+      clients: [
+        { id: "c_1795524436804", name: "Unstable One", uid: "1635631", phone: "", advanceBalance: 37, createdAt: "2026-11-24T12:47:16.804Z" },
+        { id: "c_1795524478192", name: "Ixosa", uid: "1848563", phone: "", advanceBalance: 29, createdAt: "2026-11-24T12:47:58.193Z" },
+        { id: "c_1795524503225", name: "Jimmbo", uid: "1784153", phone: "", advanceBalance: 80, createdAt: "2026-11-24T12:48:23.225Z" },
+        { id: "c_1795524547460", name: "Charlie", uid: "1825001", phone: "", advanceBalance: 65, createdAt: "2026-11-24T12:49:07.460Z" }
+      ],
+      packs: [
+        {
+          id: "pack_1", name: "Pack 1", price: 8, credits: "$15 (Frontier $5 + Voucher $10)",
+          items: ["3,000 Gold", "72-Hour Speedups", "500 Frontier Credits", "Frontier Pioneer Avatar Frame (3D)", "$10 Voucher"]
+        },
+        {
+          id: "pack_2", name: "Pack 2", price: 10, credits: "$20 (Frontier $10 + Voucher $10)",
+          items: ["5,000 Gold", "120-Hour Speedups", "1,000 Frontier Credits", "Frontier Pioneer Avatar Frame (7D)", "$10 Voucher"]
+        },
+        {
+          id: "pack_3", name: "Pack 3", price: 15, credits: "$30 (Frontier $10 + Voucher $20)",
+          items: ["5,000 Gold", "120-Hour Speedups", "1,000 Frontier Credits", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"]
+        },
+        {
+          id: "pack_4", name: "Pack 4", price: 13, credits: "$25 (Frontier $15 + Voucher $10)",
+          items: ["5,000 Gold", "120-Hour Speedups", "1,500 Frontier Credits", "20 Specialization Tokens", "Frontier Pioneer Avatar Frame (7D)", "$10 Voucher"]
+        },
+        {
+          id: "pack_5", name: "Pack 5", price: 18, credits: "$35 (Frontier $15 + Voucher $20)",
+          items: ["5,000 Gold", "120-Hour Speedups", "1,500 Frontier Credits", "20 Specialization Tokens", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"]
+        }
+      ],
+      transactions: [
+        {
+          id: "TX-632925", date: "11/25/2026, 11:12:06 UTC", clientId: "c_1795524547460", clientName: "Charlie", clientUid: "1825001", clientPhone: "",
+          type: "DELIVERY", packId: "pack_3", packName: "Pack 3", packPrice: 15, credits: "$30 (Frontier $10 + Voucher $20)",
+          items: ["5,000 Gold", "120-Hour Speedups", "1,000 Frontier Credits", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"],
+          prevBalance: 80, newBalance: 65
+        },
+        {
+          id: "TX-535217", date: "11/25/2026, 11:11:32 UTC", clientId: "c_1795524478192", clientName: "Ixosa", clientUid: "1848563", clientPhone: "",
+          type: "DELIVERY", packId: "pack_5", packName: "Pack 5", packPrice: 18, credits: "$35 (Frontier $15 + Voucher $20)",
+          items: ["5,000 Gold", "120-Hour Speedups", "1,500 Frontier Credits", "20 Specialization Tokens", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"],
+          prevBalance: 47, newBalance: 29
+        },
+        {
+          id: "TX-734660", date: "11/25/2026, 11:11:14 UTC", clientId: "c_1795524436804", clientName: "Unstable One", clientUid: "1635631", clientPhone: "",
+          type: "DELIVERY", packId: "pack_3", packName: "Pack 3", packPrice: 15, credits: "$30 (Frontier $10 + Voucher $20)",
+          items: ["5,000 Gold", "120-Hour Speedups", "1,000 Frontier Credits", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"],
+          prevBalance: 52, newBalance: 37
+        },
+        {
+          id: "TX-382384", date: "11/24/2026, 12:49:22 UTC", clientId: "c_1795524478192", clientName: "Ixosa", clientUid: "1848563", clientPhone: "",
+          type: "DELIVERY", packId: "pack_4", packName: "Pack 4", packPrice: 13, credits: "$25 (Frontier $15 + Voucher $10)",
+          items: ["5,000 Gold", "120-Hour Speedups", "1,500 Frontier Credits", "20 Specialization Tokens", "Frontier Pioneer Avatar Frame (7D)", "$10 Voucher"],
+          prevBalance: 60, newBalance: 47
+        },
+        { id: "TX-903111", date: "11/24/2026, 12:49:07 UTC", clientId: "c_1795524547460", clientName: "Charlie", clientUid: "1825001", clientPhone: "", type: "ADVANCE_DEPOSIT", amount: 80, prevBalance: 0, newBalance: 80 },
+        { id: "TX-170293", date: "11/24/2026, 12:48:36 UTC", clientId: "c_1795524503225", clientName: "Jimmbo", clientUid: "1784153", clientPhone: "", type: "ADVANCE_DEPOSIT", amount: 80, prevBalance: 0, newBalance: 80 },
+        { id: "TX-964034", date: "11/24/2026, 12:47:58 UTC", clientId: "c_1795524478192", clientName: "Ixosa", clientUid: "1848563", clientPhone: "", type: "ADVANCE_DEPOSIT", amount: 60, prevBalance: 0, newBalance: 60 },
+        { id: "TX-462946", date: "11/24/2026, 12:47:16 UTC", clientId: "c_1795524436804", clientName: "Unstable One", clientUid: "1635631", clientPhone: "", type: "ADVANCE_DEPOSIT", amount: 52, prevBalance: 0, newBalance: 52 }
+      ]
+    };
+
+    let state = { clients: [], packs: [], transactions: [] };
+    let currentPNGDataUrl = '';
+    let currentPNGFileName = 'digital_hub.png';
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    /* Strict UTC+0 Timestamp Formatting */
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function formatUTC(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj) ? dateObj : new Date();
+      return `${pad2(d.getUTCMonth() + 1)}/${pad2(d.getUTCDate())}/${d.getUTCFullYear()}, ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())} UTC`;
+    }
+
+    function getUTCDateKey(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj) ? dateObj : new Date();
+      return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+    }
+
+    function toDisplayUTC(raw) {
+      if (!raw) return formatUTC(new Date());
+      const str = String(raw).trim();
+      if (/^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}:\d{2} UTC$/.test(str)) return str;
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) return formatUTC(parsed);
+      return str.endsWith('UTC') ? str : `${str} UTC`;
+    }
+
+    function formatEuro(amount, markDue = true) {
+      const num = Number(amount) || 0;
+      const abs = Math.abs(num).toFixed(2);
+      if (num < 0) return markDue ? `-€${abs} (DUE)` : `-€${abs}`;
+      return `€${abs}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, tone = 'gold') {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `show ${tone}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ''; }, 2400);
+    }
+
+    /* Storage, Migration & Daily UTC+0 Auto-Backup */
+    function normalizeState(raw) {
+      const clients = Array.isArray(raw?.clients) ? raw.clients.map(c => ({
+        id: String(c.id || ('c_' + Date.now() + Math.random().toString(36).slice(2, 6))),
+        name: String(c.name || 'Unnamed'),
+        uid: String(c.uid || ''),
+        phone: String(c.phone || ''),
+        advanceBalance: Number(c.advanceBalance) || 0,
+        createdAt: c.createdAt || new Date().toISOString()
+      })) : [];
+
+      const packs = Array.isArray(raw?.packs) ? raw.packs.map(p => ({
+        id: String(p.id || ('pack_' + Date.now() + Math.random().toString(36).slice(2, 6))),
+        name: String(p.name || 'Pack'),
+        price: Number(p.price) || 0,
+        credits: String(p.credits || ''),
+        items: Array.isArray(p.items) ? p.items.map(String) : []
+      })) : [];
+
+      const transactions = Array.isArray(raw?.transactions) ? raw.transactions.map(t => ({
+        ...t,
+        date: toDisplayUTC(t.date),
+        prevBalance: Number(t.prevBalance) || 0,
+        newBalance: Number(t.newBalance) || 0,
+        amount: t.amount !== undefined ? Number(t.amount) : undefined,
+        packPrice: t.packPrice !== undefined ? Number(t.packPrice) : undefined
+      })) : [];
+
+      return { clients, packs, transactions };
+    }
+
+    function saveDailyAutoBackup() {
+      try {
+        const key = getUTCDateKey(new Date());
+        const store = JSON.parse(localStorage.getItem(DAILY_BACKUP_KEY) || '{}');
+        store[key] = {
+          savedAt: formatUTC(new Date()),
+          version: APP_VERSION,
+          data: state
+        };
+        const keys = Object.keys(store).sort();
+        while (keys.length > 14) {
+          delete store[keys.shift()];
+        }
+        localStorage.setItem(DAILY_BACKUP_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function persistState() {
+      try {
+        const payload = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, payload);
+        localStorage.setItem('digital_hub_v27_snapshot', payload);
+        saveDailyAutoBackup();
+      } catch (e) {}
+    }
+
+    function loadState() {
+      let migratedFrom = null;
+      try {
+        const direct = localStorage.getItem(STORAGE_KEY);
+        if (direct) {
+          const parsed = JSON.parse(direct);
+          if (parsed && Array.isArray(parsed.clients) && Array.isArray(parsed.packs)) {
+            state = normalizeState(parsed);
+            persistState();
+            return;
           }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
+        }
+        for (const key of [...LEGACY_KEYS, ...SNAPSHOT_KEYS]) {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.clients) && parsed.clients.length > 0) {
+              state = normalizeState(parsed);
+              migratedFrom = key;
+              break;
+            }
           }
-          rootProject.name = "DigitalHub"
-          include ':app'
-          EOF
+        }
+      } catch (e) {}
 
-          cat << 'EOF' > android-app/gradle.properties
-          org.gradle.jvmargs=-Xmx2048m
-          android.useAndroidX=false
-          EOF
+      if (!state.clients.length && !state.packs.length) {
+        state = normalizeState(JSON.parse(JSON.stringify(SEED_DATA)));
+      }
+      persistState();
+      if (migratedFrom) {
+        setTimeout(() => showToast(`Updated to ${APP_VERSION} — All data preserved`, 'emerald'), 3100);
+      }
+    }
 
-          cat << 'EOF' > android-app/build.gradle
-          plugins {
-              id 'com.android.application' version '8.5.2' apply false
+    /* Navigation & KPI Rendering */
+    function switchTab(tabName) {
+      ['clients', 'packs', 'history'].forEach(t => {
+        document.getElementById(`tabBtn-${t}`).classList.toggle('active', t === tabName);
+        document.getElementById(`panel-${t}`).classList.toggle('active', t === tabName);
+      });
+    }
+
+    function renderKPIs() {
+      const activeAdv = state.clients.reduce((sum, c) => sum + (c.advanceBalance > 0 ? c.advanceBalance : 0), 0);
+      const totalEarn = state.transactions
+        .filter(t => t.type === 'ADVANCE_DEPOSIT')
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+      document.getElementById('kpiClients').textContent = String(state.clients.length);
+      document.getElementById('kpiActiveAdv').textContent = formatEuro(activeAdv, false);
+      document.getElementById('kpiTotalEarn').textContent = formatEuro(totalEarn, false);
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderClients();
+      renderPacks();
+      renderHistory();
+    }
+
+    /* Clients Rendering */
+    function renderClients() {
+      const q = (document.getElementById('clientSearch').value || '').trim().toLowerCase();
+      const listEl = document.getElementById('clientsList');
+      const filtered = state.clients.filter(c =>
+        c.name.toLowerCase().includes(q) || String(c.uid).toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">No clients found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const isDue = c.advanceBalance < 0;
+        const balCls = isDue ? 'text-rose' : 'text-emerald';
+        return `
+          <div class="card">
+            <div class="client-top" onclick="openClientProfile('${escapeHtml(c.id)}')">
+              <div class="client-info">
+                <div class="client-name">${escapeHtml(c.name)}</div>
+                <div class="uid-row">
+                  <span class="uid-pill">UID: ${escapeHtml(c.uid || 'N/A')}</span>
+                  <button class="uid-copy-btn" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)" title="Copy UID" aria-label="Copy UID">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="client-bal-wrap">
+                <div class="client-bal-label">${isDue ? 'Due Balance' : 'Advance'}</div>
+                <div class="client-bal ${balCls}">${formatEuro(c.advanceBalance, true)}</div>
+              </div>
+            </div>
+            <div class="client-actions">
+              <div class="client-actions-left">
+                <button class="btn btn-emerald" onclick="openAdvanceModal('${escapeHtml(c.id)}')">Add Advance</button>
+                <button class="btn btn-gold" onclick="openDeliverModal('${escapeHtml(c.id)}')">Deliver Pack</button>
+              </div>
+              <div class="client-actions-right">
+                <button class="icon-btn gold" onclick="openClientForm('${escapeHtml(c.id)}')" title="Edit Client" aria-label="Edit Client">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+                </button>
+                <button class="icon-btn rose" onclick="confirmDeleteClient('${escapeHtml(c.id)}')" title="Delete Client" aria-label="Delete Client">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyUid(ev, uid, btnEl) {
+      ev.stopPropagation();
+      if (!uid) return showToast('No UID set', 'rose');
+      const done = () => {
+        btnEl.classList.add('copied');
+        const oldHtml = btnEl.innerHTML;
+        btnEl.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        showToast(`UID ${uid} copied`, 'emerald');
+        setTimeout(() => {
+          btnEl.classList.remove('copied');
+          btnEl.innerHTML = oldHtml;
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(uid).then(done).catch(() => fallbackCopy(uid, done));
+      } else {
+        fallbackCopy(uid, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    /* Interactive Player Profile Pop-up */
+    function openClientProfile(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const txs = state.transactions.filter(t => t.clientId === c.id);
+      const totalDep = txs.filter(t => t.type === 'ADVANCE_DEPOSIT').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const deliveries = txs.filter(t => t.type === 'DELIVERY');
+      const totalSpent = deliveries.reduce((s, t) => s + (Number(t.packPrice) || 0), 0);
+      const isDue = c.advanceBalance < 0;
+
+      const body = document.getElementById('clientProfileBody');
+      body.innerHTML = `
+        <div class="summary-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:17px;font-weight:800;color:var(--gold-bright);">${escapeHtml(c.name)}</div>
+              <div class="uid-row" style="margin-top:4px;">
+                <span class="uid-pill">UID: ${escapeHtml(c.uid || 'N/A')}</span>
+                <button class="uid-copy-btn" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)" aria-label="Copy UID">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="kpi-label">${isDue ? 'Due' : 'Balance'}</div>
+              <div style="font-size:16px;font-weight:800;" class="${isDue ? 'text-rose' : 'text-emerald'}">${formatEuro(c.advanceBalance, true)}</div>
+            </div>
+          </div>
+          ${c.phone ? `<div style="font-size:11.5px;color:var(--muted);">Contact: <span style="color:var(--text);">${escapeHtml(c.phone)}</span></div>` : ''}
+          <div style="font-size:11px;color:var(--muted);">Joined: ${escapeHtml(toDisplayUTC(c.createdAt))}</div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="stat-tile">
+            <span class="kpi-label">Deposited</span>
+            <span style="font-size:13.5px;font-weight:800;" class="text-emerald">${formatEuro(totalDep, false)}</span>
+          </div>
+          <div class="stat-tile">
+            <span class="kpi-label">Spent</span>
+            <span style="font-size:13.5px;font-weight:800;" class="text-rose">${formatEuro(totalSpent, false)}</span>
+          </div>
+          <div class="stat-tile">
+            <span class="kpi-label">Packs</span>
+            <span style="font-size:13.5px;font-weight:800;" class="text-gold">${deliveries.length}</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-emerald" style="flex:1;" onclick="closeModal('clientProfileModal');openAdvanceModal('${escapeHtml(c.id)}')">Add Advance</button>
+          <button class="btn btn-gold" style="flex:1;" onclick="closeModal('clientProfileModal');openDeliverModal('${escapeHtml(c.id)}')">Deliver Pack</button>
+        </div>
+
+        <div style="font-size:11.5px;font-weight:800;color:var(--gold-bright);letter-spacing:0.4px;text-transform:uppercase;margin-top:2px;">
+          Activity History (${txs.length})
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          ${txs.length ? txs.map(t => {
+            const isDel = t.type === 'DELIVERY';
+            return `
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-size:12.5px;font-weight:700;color:${isDel ? 'var(--gold-bright)' : 'var(--emerald)'};">
+                    ${isDel ? escapeHtml(t.packName) : 'Advance Deposit'}
+                  </div>
+                  <div style="font-size:10.5px;color:var(--muted);">${escapeHtml(toDisplayUTC(t.date))}</div>
+                  <div style="font-size:11px;margin-top:2px;">
+                    <span class="${isDel ? 'text-rose' : 'text-emerald'}" style="font-weight:700;">
+                      ${isDel ? `-${formatEuro(t.packPrice, false)}` : `+${formatEuro(t.amount, false)}`}
+                    </span>
+                    <span style="color:var(--muted);"> • Bal: </span>
+                    <span class="${t.newBalance < 0 ? 'text-rose' : 'text-emerald'}" style="font-weight:700;">${formatEuro(t.newBalance, true)}</span>
+                  </div>
+                </div>
+                <button class="btn btn-gold" style="height:29px;font-size:11px;padding:0 9px;" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">Receipt</button>
+              </div>
+            `;
+          }).join('') : `<div class="empty-state" style="padding:18px;">No activity yet.</div>`}
+        </div>
+      `;
+      openModal('clientProfileModal');
+    }
+
+    /* Client CRUD */
+    function openClientForm(clientId = null) {
+      document.getElementById('editClientId').value = clientId || '';
+      const advWrap = document.getElementById('initialAdvanceWrap');
+      if (clientId) {
+        const c = state.clients.find(x => x.id === clientId);
+        if (!c) return;
+        document.getElementById('clientModalTitle').textContent = 'Edit Client';
+        document.getElementById('cName').value = c.name;
+        document.getElementById('cUid').value = c.uid;
+        document.getElementById('cPhone').value = c.phone || '';
+        advWrap.style.display = 'none';
+      } else {
+        document.getElementById('clientModalTitle').textContent = 'Add Client';
+        document.getElementById('cName').value = '';
+        document.getElementById('cUid').value = '';
+        document.getElementById('cPhone').value = '';
+        document.getElementById('cAdvance').value = '';
+        advWrap.style.display = 'flex';
+      }
+      openModal('clientModal');
+    }
+
+    function saveClient() {
+      const id = document.getElementById('editClientId').value;
+      const name = document.getElementById('cName').value.trim();
+      const uid = document.getElementById('cUid').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+
+      if (!name) return showToast('Enter client name', 'rose');
+
+      if (id) {
+        const c = state.clients.find(x => x.id === id);
+        if (c) {
+          c.name = name;
+          c.uid = uid;
+          c.phone = phone;
+        }
+        persistState();
+        renderAll();
+        closeModal('clientModal');
+        showToast('Client updated', 'emerald');
+      } else {
+        const initAdv = parseFloat(document.getElementById('cAdvance').value) || 0;
+        const newClient = {
+          id: 'c_' + Date.now(),
+          name,
+          uid,
+          phone,
+          advanceBalance: initAdv,
+          createdAt: new Date().toISOString()
+        };
+        state.clients.unshift(newClient);
+
+        if (initAdv > 0) {
+          state.transactions.unshift({
+            id: 'TX-' + Math.floor(100000 + Math.random() * 900000),
+            date: formatUTC(new Date()),
+            clientId: newClient.id,
+            clientName: newClient.name,
+            clientUid: newClient.uid,
+            clientPhone: newClient.phone,
+            type: 'ADVANCE_DEPOSIT',
+            amount: initAdv,
+            prevBalance: 0,
+            newBalance: initAdv
+          });
+        }
+
+        persistState();
+        renderAll();
+        closeModal('clientModal');
+        showToast('Client added', 'emerald');
+      }
+    }
+
+    function confirmDeleteClient(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      openConfirm('Delete Client', `Remove "${c.name}" from the active client list? Existing history records remain intact.`, () => {
+        state.clients = state.clients.filter(x => x.id !== clientId);
+        persistState();
+        renderAll();
+        showToast('Client deleted', 'rose');
+      });
+    }
+
+    /* Add Advance Deposit */
+    function openAdvanceModal(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      document.getElementById('advClientId').value = c.id;
+      document.getElementById('advAmount').value = '';
+      document.getElementById('advClientInfo').innerHTML = `
+        <div class="summary-row"><span class="text-muted">Client</span><strong class="text-gold">${escapeHtml(c.name)}</strong></div>
+        <div class="summary-row"><span class="text-muted">UID</span><span>${escapeHtml(c.uid || 'N/A')}</span></div>
+        <div class="summary-row"><span class="text-muted">Current Balance</span><strong class="${c.advanceBalance < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(c.advanceBalance, true)}</strong></div>
+      `;
+      updateAdvancePreview();
+      openModal('advanceModal');
+    }
+
+    function updateAdvancePreview() {
+      const c = state.clients.find(x => x.id === document.getElementById('advClientId').value);
+      if (!c) return;
+      const amt = parseFloat(document.getElementById('advAmount').value) || 0;
+      const next = Number((c.advanceBalance + amt).toFixed(2));
+      document.getElementById('advPreviewBox').innerHTML = `
+        <div class="summary-row"><span class="text-muted">Deposit</span><strong class="text-emerald">+${formatEuro(amt, false)}</strong></div>
+        <div class="summary-row"><span class="text-muted">New Balance</span><strong class="${next < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(next, true)}</strong></div>
+      `;
+    }
+
+    function submitAdvance() {
+      const c = state.clients.find(x => x.id === document.getElementById('advClientId').value);
+      const amt = parseFloat(document.getElementById('advAmount').value);
+      if (!c || !amt || amt <= 0) return showToast('Enter valid deposit amount', 'rose');
+
+      const prev = c.advanceBalance;
+      const next = Number((prev + amt).toFixed(2));
+      c.advanceBalance = next;
+
+      const tx = {
+        id: 'TX-' + Math.floor(100000 + Math.random() * 900000),
+        date: formatUTC(new Date()),
+        clientId: c.id,
+        clientName: c.name,
+        clientUid: c.uid,
+        clientPhone: c.phone || '',
+        type: 'ADVANCE_DEPOSIT',
+        amount: amt,
+        prevBalance: prev,
+        newBalance: next
+      };
+      state.transactions.unshift(tx);
+      persistState();
+      renderAll();
+      closeModal('advanceModal');
+      showToast('Advance added', 'emerald');
+      openTransactionReceipt(tx.id);
+    }
+
+    /* Deliver Pack (Unblocked for Due / Negative Balances) */
+    function openDeliverModal(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      if (!state.packs.length) return showToast('Create a pack first', 'rose');
+      document.getElementById('delClientId').value = c.id;
+      document.getElementById('delPackId').value = state.packs[0].id;
+      document.getElementById('delClientInfo').innerHTML = `
+        <div class="summary-row"><span class="text-muted">Client</span><strong class="text-gold">${escapeHtml(c.name)}</strong></div>
+        <div class="summary-row"><span class="text-muted">UID</span><span>${escapeHtml(c.uid || 'N/A')}</span></div>
+        <div class="summary-row"><span class="text-muted">Current Balance</span><strong class="${c.advanceBalance < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(c.advanceBalance, true)}</strong></div>
+      `;
+      updateDeliverPreview();
+      openModal('deliverModal');
+    }
+
+    function openPackPickerPopup() {
+      const selectedId = document.getElementById('delPackId').value;
+      const list = document.getElementById('packPickerList');
+      list.innerHTML = state.packs.map(p => `
+        <button type="button" class="pack-option-card ${p.id === selectedId ? 'selected' : ''}" onclick="selectPackForDelivery('${escapeHtml(p.id)}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong class="text-gold" style="font-size:14px;">${escapeHtml(p.name)}</strong>
+            <strong class="text-emerald" style="font-size:14px;">${formatEuro(p.price, false)}</strong>
+          </div>
+          <div style="font-size:11.5px;color:var(--emerald);">${escapeHtml(p.credits)}</div>
+          <div style="font-size:11px;color:var(--muted);">${p.items.map(escapeHtml).join(' • ')}</div>
+        </button>
+      `).join('');
+      openModal('packPickerPopupModal');
+    }
+
+    function selectPackForDelivery(packId) {
+      document.getElementById('delPackId').value = packId;
+      closeModal('packPickerPopupModal');
+      updateDeliverPreview();
+    }
+
+    function updateDeliverPreview() {
+      const c = state.clients.find(x => x.id === document.getElementById('delClientId').value);
+      const p = state.packs.find(x => x.id === document.getElementById('delPackId').value);
+      if (!c || !p) return;
+      document.getElementById('delSelectedPackText').innerHTML = `
+        <strong class="text-gold">${escapeHtml(p.name)}</strong>
+        <span class="text-emerald" style="margin-left:6px;font-weight:700;">${formatEuro(p.price, false)}</span>
+      `;
+      const next = Number((c.advanceBalance - p.price).toFixed(2));
+      document.getElementById('delPreviewBox').innerHTML = `
+        <div class="summary-row"><span class="text-muted">In-Game Credits</span><span class="text-emerald" style="font-weight:700;text-align:right;">${escapeHtml(p.credits)}</span></div>
+        <div class="summary-row"><span class="text-muted">Pack Price</span><strong class="text-rose">-${formatEuro(p.price, false)}</strong></div>
+        <div class="summary-row"><span class="text-muted">Remaining Balance</span><strong class="${next < 0 ? 'text-rose' : 'text-emerald'}">${formatEuro(next, true)}</strong></div>
+      `;
+    }
+
+    function submitPackDelivery() {
+      const c = state.clients.find(x => x.id === document.getElementById('delClientId').value);
+      const p = state.packs.find(x => x.id === document.getElementById('delPackId').value);
+      if (!c || !p) return showToast('Select client and pack', 'rose');
+
+      const prev = c.advanceBalance;
+      const next = Number((prev - p.price).toFixed(2));
+      c.advanceBalance = next;
+
+      const tx = {
+        id: 'TX-' + Math.floor(100000 + Math.random() * 900000),
+        date: formatUTC(new Date()),
+        clientId: c.id,
+        clientName: c.name,
+        clientUid: c.uid,
+        clientPhone: c.phone || '',
+        type: 'DELIVERY',
+        packId: p.id,
+        packName: p.name,
+        packPrice: p.price,
+        credits: p.credits,
+        items: [...p.items],
+        prevBalance: prev,
+        newBalance: next
+      };
+      state.transactions.unshift(tx);
+      persistState();
+      renderAll();
+      closeModal('deliverModal');
+      showToast(next < 0 ? 'Delivered with due balance' : 'Pack delivered', next < 0 ? 'gold' : 'emerald');
+      openTransactionReceipt(tx.id);
+    }
+
+    /* Packs Rendering & CRUD */
+    function renderPacks() {
+      const listEl = document.getElementById('packsList');
+      if (!state.packs.length) {
+        listEl.innerHTML = `<div class="empty-state">No packs configured yet.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.packs.map(p => `
+        <div class="card">
+          <div class="pack-head">
+            <div>
+              <div class="pack-name">${escapeHtml(p.name)}</div>
+              <div class="pack-credits">${escapeHtml(p.credits)}</div>
+            </div>
+            <div class="pack-price">${formatEuro(p.price, false)}</div>
+          </div>
+          <ul class="pack-items">
+            ${p.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+          </ul>
+          <div class="pack-actions">
+            <button class="btn btn-gold" style="flex:1;" onclick="openSinglePackPromoPNG('${escapeHtml(p.id)}')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+              Promo
+            </button>
+            <button class="icon-btn gold" onclick="openPackForm('${escapeHtml(p.id)}')" title="Edit Pack" aria-label="Edit Pack">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+            </button>
+            <button class="icon-btn rose" onclick="confirmDeletePack('${escapeHtml(p.id)}')" title="Delete Pack" aria-label="Delete Pack">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPackForm(packId = null) {
+      document.getElementById('editPackId').value = packId || '';
+      if (packId) {
+        const p = state.packs.find(x => x.id === packId);
+        if (!p) return;
+        document.getElementById('packModalTitle').textContent = 'Edit Pack';
+        document.getElementById('pName').value = p.name;
+        document.getElementById('pPrice').value = p.price;
+        document.getElementById('pCredits').value = p.credits;
+        document.getElementById('pItems').value = p.items.join('\n');
+      } else {
+        document.getElementById('packModalTitle').textContent = 'Add Pack';
+        document.getElementById('pName').value = '';
+        document.getElementById('pPrice').value = '';
+        document.getElementById('pCredits').value = '';
+        document.getElementById('pItems').value = '';
+      }
+      openModal('packModal');
+    }
+
+    function savePack() {
+      const id = document.getElementById('editPackId').value;
+      const name = document.getElementById('pName').value.trim();
+      const price = parseFloat(document.getElementById('pPrice').value);
+      const credits = document.getElementById('pCredits').value.trim();
+      const items = document.getElementById('pItems').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+      if (!name || isNaN(price) || price <= 0) return showToast('Enter valid pack name & price', 'rose');
+
+      if (id) {
+        const p = state.packs.find(x => x.id === id);
+        if (p) {
+          p.name = name;
+          p.price = price;
+          p.credits = credits;
+          p.items = items;
+        }
+        showToast('Pack updated', 'emerald');
+      } else {
+        state.packs.push({ id: 'pack_' + Date.now(), name, price, credits, items });
+        showToast('Pack added', 'emerald');
+      }
+      persistState();
+      renderAll();
+      closeModal('packModal');
+    }
+
+    function confirmDeletePack(packId) {
+      const p = state.packs.find(x => x.id === packId);
+      if (!p) return;
+      openConfirm('Delete Pack', `Delete "${p.name}" from the pack catalog?`, () => {
+        state.packs = state.packs.filter(x => x.id !== packId);
+        persistState();
+        renderAll();
+        showToast('Pack deleted', 'rose');
+      });
+    }
+
+    /* History Rendering & Undo */
+    function renderHistory() {
+      const q = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+      const listEl = document.getElementById('historyList');
+      const filtered = state.transactions.filter(t =>
+        String(t.id).toLowerCase().includes(q) ||
+        String(t.clientName).toLowerCase().includes(q) ||
+        String(t.clientUid).toLowerCase().includes(q) ||
+        String(t.packName || 'advance deposit').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">No transactions found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => {
+        const isDel = t.type === 'DELIVERY';
+        const deltaHtml = isDel
+          ? `<span class="text-rose" style="font-weight:800;">-${formatEuro(t.packPrice, false)}</span>`
+          : `<span class="text-emerald" style="font-weight:800;">+${formatEuro(t.amount, false)}</span>`;
+        return `
+          <div class="card">
+            <div class="tx-head">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="tx-badge ${isDel ? 'delivery' : 'deposit'}">${isDel ? 'Delivery' : 'Advance'}</span>
+                  <strong class="text-gold" style="font-size:14px;">${escapeHtml(t.clientName)}</strong>
+                </div>
+                <div class="tx-meta">${escapeHtml(t.id)} • ${escapeHtml(toDisplayUTC(t.date))}</div>
+              </div>
+              <div style="text-align:right;">
+                ${deltaHtml}
+                <div style="font-size:11px;color:var(--muted);">UID: ${escapeHtml(t.clientUid || 'N/A')}</div>
+              </div>
+            </div>
+            <div class="tx-body">
+              <div style="min-width:0;">
+                <div style="font-weight:700;color:var(--text);">${isDel ? escapeHtml(t.packName) : 'Advance Payment Deposit'}</div>
+                ${isDel && t.credits ? `<div style="font-size:11px;color:var(--emerald);">${escapeHtml(t.credits)}</div>` : ''}
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <div style="font-size:10px;color:var(--muted);">Balance</div>
+                <div class="${t.newBalance < 0 ? 'text-rose' : 'text-emerald'}" style="font-weight:800;">${formatEuro(t.newBalance, true)}</div>
+              </div>
+            </div>
+            <div class="tx-actions">
+              <button class="btn btn-gold" style="flex:1;height:31px;" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">Receipt</button>
+              <button class="icon-btn rose" style="width:31px;height:31px;" onclick="confirmUndoTransaction('${escapeHtml(t.id)}')" title="Undo Transaction" aria-label="Undo Transaction">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmUndoTransaction(txId) {
+      const tx = state.transactions.find(x => x.id === txId);
+      if (!tx) return;
+      const desc = tx.type === 'DELIVERY'
+        ? `Undo ${tx.packName} delivery (${formatEuro(tx.packPrice, false)}) for ${tx.clientName}? This refunds ${formatEuro(tx.packPrice, false)} back to their balance.`
+        : `Undo Advance Deposit (${formatEuro(tx.amount, false)}) for ${tx.clientName}? This subtracts ${formatEuro(tx.amount, false)} from their balance.`;
+
+      openConfirm('Undo Transaction', desc, () => {
+        const c = state.clients.find(x => x.id === tx.clientId);
+        if (c) {
+          if (tx.type === 'DELIVERY') {
+            c.advanceBalance = Number((c.advanceBalance + (Number(tx.packPrice) || 0)).toFixed(2));
+          } else {
+            c.advanceBalance = Number((c.advanceBalance - (Number(tx.amount) || 0)).toFixed(2));
           }
-          EOF
+        }
+        state.transactions = state.transactions.filter(x => x.id !== txId);
+        persistState();
+        renderAll();
+        showToast('Transaction undone', 'rose');
+      });
+    }
 
-          cat << 'EOF' > android-app/app/build.gradle
-          plugins {
-              id 'com.android.application'
+    /* 1080px HD Canvas PNG Generators (Strict Emerald/Rose Monetary Numbers + Bottom-Right Owner) */
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxW) {
+      const words = String(text || '').split(' ');
+      const lines = [];
+      let cur = '';
+      for (const word of words) {
+        const test = cur ? `${cur} ${word}` : word;
+        if (ctx.measureText(test).width > maxW && cur) {
+          lines.push(cur);
+          cur = word;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function openTransactionReceipt(txId) {
+      const tx = state.transactions.find(x => x.id === txId);
+      if (!tx) return;
+      const isDel = tx.type === 'DELIVERY';
+      const items = isDel && Array.isArray(tx.items) ? tx.items : [];
+
+      const W = 1080;
+      const H = isDel ? Math.max(1220, 960 + items.length * 52) : 980;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Pure AMOLED background
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer Obsidian Frame
+      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 34);
+      ctx.fillStyle = '#08090C';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+      ctx.stroke();
+
+      // Header
+      ctx.fillStyle = '#F3D578';
+      ctx.font = '800 52px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('DIGITAL HUB', 90, 134);
+
+      ctx.fillStyle = isDel ? '#F3D578' : '#34D399';
+      ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(isDel ? 'WEEKLY PACK DELIVERY RECEIPT' : 'ADVANCE DEPOSIT RECEIPT', 90, 178);
+
+      // TX ID & UTC Timestamp (Right aligned)
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F4F5F7';
+      ctx.font = '700 26px ui-monospace, Menlo, monospace';
+      ctx.fillText(tx.id, W - 90, 132);
+      ctx.fillStyle = '#8E95A5';
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(toDisplayUTC(tx.date), W - 90, 172);
+      ctx.textAlign = 'left';
+
+      // Gold Divider
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(90, 214);
+      ctx.lineTo(W - 90, 214);
+      ctx.stroke();
+
+      // Client Card
+      drawRoundedRect(ctx, 90, 246, W - 180, 148, 22);
+      ctx.fillStyle = '#0D1016';
+      ctx.fill();
+      ctx.strokeStyle = '#1B1F2A';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#8E95A5';
+      ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('CLIENT DETAILS', 124, 290);
+
+      ctx.fillStyle = '#F3D578';
+      ctx.font = '800 38px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(tx.clientName, 124, 344);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#8E95A5';
+      ctx.font = '700 24px ui-monospace, Menlo, monospace';
+      ctx.fillText(`UID: ${tx.clientUid || 'N/A'}`, W - 124, 342);
+      ctx.textAlign = 'left';
+
+      let y = 432;
+
+      if (isDel) {
+        const packBoxH = 152 + items.length * 46;
+        drawRoundedRect(ctx, 90, y, W - 180, packBoxH, 22);
+        ctx.fillStyle = '#0D1016';
+        ctx.fill();
+        ctx.strokeStyle = '#1B1F2A';
+        ctx.stroke();
+
+        ctx.fillStyle = '#8E95A5';
+        ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('DELIVERED PACK', 124, y + 44);
+
+        ctx.fillStyle = '#F3D578';
+        ctx.font = '800 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(tx.packName, 124, y + 92);
+
+        ctx.fillStyle = '#34D399';
+        ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(tx.credits || '', 124, y + 130);
+
+        let iy = y + 178;
+        ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        for (const item of items) {
+          ctx.fillStyle = '#D4AF37';
+          ctx.beginPath();
+          ctx.arc(134, iy - 8, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#E2E6EF';
+          ctx.fillText(item, 156, iy);
+          iy += 46;
+        }
+        y += packBoxH + 34;
+      }
+
+      // Monetary Summary Card (STRICTLY Emerald Green #34D399 or Rose Red #FB7185 for all monetary figures)
+      drawRoundedRect(ctx, 90, y, W - 180, 290, 22);
+      ctx.fillStyle = '#0D1016';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.34)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const drawMoneyRow = (label, valueText, color, rowY, large = false) => {
+        ctx.fillStyle = large ? '#F4F5F7' : '#8E95A5';
+        ctx.font = large ? '800 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' : '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(label, 124, rowY);
+
+        ctx.fillStyle = color;
+        ctx.font = large ? '800 38px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' : '800 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(valueText, W - 124, rowY);
+        ctx.textAlign = 'left';
+      };
+
+      const prevColor = tx.prevBalance < 0 ? '#FB7185' : '#34D399';
+      drawMoneyRow('Previous Balance', formatEuro(tx.prevBalance, true), prevColor, y + 66);
+
+      if (isDel) {
+        drawMoneyRow('Pack Deducted', `-${formatEuro(tx.packPrice, false)}`, '#FB7185', y + 134);
+      } else {
+        drawMoneyRow('Advance Deposited', `+${formatEuro(tx.amount, false)}`, '#34D399', y + 134);
+      }
+
+      ctx.strokeStyle = '#1E2330';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(124, y + 174);
+      ctx.lineTo(W - 124, y + 174);
+      ctx.stroke();
+
+      const newColor = tx.newBalance < 0 ? '#FB7185' : '#34D399';
+      drawMoneyRow(tx.newBalance < 0 ? 'Remaining Due Balance' : 'Remaining Balance', formatEuro(tx.newBalance, true), newColor, y + 236, true);
+
+      // Bottom-Right Right-Aligned Owner Only
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F3D578';
+      ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('Owner: Maruf Al Hasan', W - 90, H - 84);
+      ctx.textAlign = 'left';
+
+      currentPNGDataUrl = canvas.toDataURL('image/png');
+      currentPNGFileName = `${tx.id}_${tx.clientName.replace(/\s+/g, '_')}.png`;
+      document.getElementById('receiptModalTitle').textContent = isDel ? 'Delivery Receipt PNG' : 'Advance Receipt PNG';
+      document.getElementById('pngPreviewImg').src = currentPNGDataUrl;
+      openModal('receiptModal');
+    }
+
+    function openSinglePackPromoPNG(packId) {
+      const p = state.packs.find(x => x.id === packId);
+      if (!p) return;
+
+      const W = 1080;
+      const H = Math.max(960, 620 + p.items.length * 58);
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, H);
+
+      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 34);
+      ctx.fillStyle = '#08090C';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#F3D578';
+      ctx.font = '800 50px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('DIGITAL HUB', 90, 134);
+
+      ctx.fillStyle = '#34D399';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('WEEKLY PACK PROMO', 90, 174);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#8E95A5';
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(formatUTC(new Date()), W - 90, 134);
+      ctx.textAlign = 'left';
+
+      // Pack Banner
+      drawRoundedRect(ctx, 90, 224, W - 180, 174, 24);
+      ctx.fillStyle = '#0D1016';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#F3D578';
+      ctx.font = '800 48px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(p.name, 128, 300);
+
+      ctx.fillStyle = '#34D399';
+      ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(p.credits, 128, 354);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#34D399';
+      ctx.font = '800 56px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(formatEuro(p.price, false), W - 128, 324);
+      ctx.textAlign = 'left';
+
+      // Items List
+      const listH = 104 + p.items.length * 56;
+      drawRoundedRect(ctx, 90, 430, W - 180, listH, 24);
+      ctx.fillStyle = '#0D1016';
+      ctx.fill();
+      ctx.strokeStyle = '#1B1F2A';
+      ctx.stroke();
+
+      ctx.fillStyle = '#8E95A5';
+      ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('INCLUDED IN-GAME ITEMS', 128, 480);
+
+      let iy = 540;
+      ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      for (const item of p.items) {
+        ctx.fillStyle = '#D4AF37';
+        ctx.beginPath();
+        ctx.arc(140, iy - 9, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F4F5F7';
+        ctx.fillText(item, 166, iy);
+        iy += 56;
+      }
+
+      // Bottom-Right Right-Aligned Owner Only
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F3D578';
+      ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('Owner: Maruf Al Hasan', W - 90, H - 84);
+      ctx.textAlign = 'left';
+
+      currentPNGDataUrl = canvas.toDataURL('image/png');
+      currentPNGFileName = `DigitalHub_${p.name.replace(/\s+/g, '_')}.png`;
+      document.getElementById('receiptModalTitle').textContent = `${p.name} Promo PNG`;
+      document.getElementById('pngPreviewImg').src = currentPNGDataUrl;
+      openModal('receiptModal');
+    }
+
+    function openAllCatalogPNG() {
+      if (!state.packs.length) return showToast('No packs available', 'rose');
+      const W = 1080;
+      let totalH = 340;
+      state.packs.forEach(p => { totalH += 176 + p.items.length * 40; });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = totalH;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, W, totalH);
+
+      drawRoundedRect(ctx, 42, 42, W - 84, totalH - 84, 34);
+      ctx.fillStyle = '#08090C';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#F3D578';
+      ctx.font = '800 50px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('DIGITAL HUB', 90, 132);
+
+      ctx.fillStyle = '#34D399';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('FULL WEEKLY PACK CATALOG', 90, 172);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#8E95A5';
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(formatUTC(new Date()), W - 90, 132);
+      ctx.textAlign = 'left';
+
+      let y = 216;
+      for (const p of state.packs) {
+        const cardH = 144 + p.items.length * 40;
+        drawRoundedRect(ctx, 90, y, W - 180, cardH, 22);
+        ctx.fillStyle = '#0D1016';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.30)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#F3D578';
+        ctx.font = '800 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(p.name, 126, y + 54);
+
+        ctx.fillStyle = '#34D399';
+        ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(p.credits, 126, y + 92);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#34D399';
+        ctx.font = '800 42px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(formatEuro(p.price, false), W - 126, y + 66);
+        ctx.textAlign = 'left';
+
+        let iy = y + 136;
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        for (const item of p.items) {
+          ctx.fillStyle = '#D4AF37';
+          ctx.beginPath();
+          ctx.arc(136, iy - 7, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#E2E6EF';
+          ctx.fillText(item, 156, iy);
+          iy += 40;
+        }
+        y += cardH + 26;
+      }
+
+      // Bottom-Right Right-Aligned Owner Only
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F3D578';
+      ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('Owner: Maruf Al Hasan', W - 90, totalH - 80);
+      ctx.textAlign = 'left';
+
+      currentPNGDataUrl = canvas.toDataURL('image/png');
+      currentPNGFileName = `DigitalHub_Full_Catalog_${getUTCDateKey(new Date())}.png`;
+      document.getElementById('receiptModalTitle').textContent = 'Full Catalog PNG';
+      document.getElementById('pngPreviewImg').src = currentPNGDataUrl;
+      openModal('receiptModal');
+    }
+
+    async function shareGeneratedPNG() {
+      if (!currentPNGDataUrl) return;
+      try {
+        const res = await fetch(currentPNGDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], currentPNGFileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Digital Hub' });
+          return;
+        }
+      } catch (e) {}
+      downloadGeneratedPNG();
+    }
+
+    function downloadGeneratedPNG() {
+      if (!currentPNGDataUrl) return;
+      const a = document.createElement('a');
+      a.href = currentPNGDataUrl;
+      a.download = currentPNGFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('PNG saved', 'emerald');
+    }
+
+    /* Cloud Backup & Zero-Uninstall Update */
+    function openBackupModal() {
+      const hasOverride = !!localStorage.getItem('digital_hub_custom_html_override');
+      document.getElementById('clearOverrideBtn').style.display = hasOverride ? 'inline-flex' : 'none';
+      openModal('backupModal');
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        clients: state.clients,
+        packs: state.packs,
+        transactions: state.transactions,
+        exportedAt: formatUTC(new Date()),
+        version: APP_VERSION
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `digital_hub_backup_${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Backup JSON exported', 'emerald');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.clients) || !Array.isArray(parsed.packs)) {
+            return showToast('Invalid backup JSON file', 'rose');
           }
-          android {
-              namespace 'com.maruf.digitalhub'
-              compileSdk 34
-              defaultConfig {
-                  applicationId 'com.maruf.digitalhub'
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName '27.0'
-              }
-              buildTypes {
-                  debug {
-                      minifyEnabled false
-                  }
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          EOF
+          state = normalizeState(parsed);
+          persistState();
+          renderAll();
+          closeModal('backupModal');
+          showToast('Backup imported successfully', 'emerald');
+        } catch (err) {
+          showToast('Failed to read JSON file', 'rose');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
 
-          # 3. Android Resources & Manifest
-          cat << 'EOF' > android-app/app/src/main/res/values/colors.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <color name="ic_launcher_background">#000000</color>
-              <color name="amoled_black">#000000</color>
-          </resources>
-          EOF
+    async function updateAppInPlace() {
+      persistState();
+      showToast('Updating app while keeping all data...', 'gold');
+      try {
+        if ('caches' in window) {
+          const names = await caches.keys();
+          await Promise.all(names.map(n => caches.delete(n)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+      } catch (e) {}
+      const base = window.location.href.split('?')[0];
+      window.location.replace(`${base}?upd=${Date.now()}`);
+    }
 
-          cat << 'EOF' > android-app/app/src/main/res/values/styles.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="AppTheme" parent="android:Theme.DeviceDefault.NoActionBar">
-                  <item name="android:windowBackground">@color/amoled_black</item>
-                  <item name="android:statusBarColor">@color/amoled_black</item>
-                  <item name="android:navigationBarColor">@color/amoled_black</item>
-              </style>
-          </resources>
-          EOF
+    function toggleHtmlUpdater() {
+      const box = document.getElementById('htmlUpdaterBox');
+      box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+    }
 
-          cat << 'EOF' > android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_launcher_background" />
-              <foreground android:drawable="@drawable/ic_launcher_foreground" />
-          </adaptive-icon>
-          EOF
-          cp android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml \
-             android-app/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+    function loadHtmlUpdateFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('htmlCodePaste').value = e.target.result || '';
+        showToast('HTML file loaded — tap Apply & Reload', 'emerald');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
 
-          cat << 'EOF' > android-app/app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    function applyCustomHtmlUpdate() {
+      const code = (document.getElementById('htmlCodePaste').value || '').trim();
+      if (!code.toLowerCase().includes('<!doctype html') || !code.toLowerCase().includes('</html>')) {
+        return showToast('Paste complete index.html code', 'rose');
+      }
+      persistState();
+      try {
+        localStorage.setItem('digital_hub_custom_html_override', code);
+        localStorage.setItem('digital_hub_custom_html_ts', String(Date.now()));
+        showToast('Applying update...', 'emerald');
+        setTimeout(() => window.location.reload(), 400);
+      } catch (e) {
+        showToast('Storage quota exceeded', 'rose');
+      }
+    }
 
-              <application
-                  android:label="Digital Hub"
-                  android:icon="@mipmap/ic_launcher"
-                  android:roundIcon="@mipmap/ic_launcher_round"
-                  android:theme="@style/AppTheme"
-                  android:usesCleartextTraffic="false"
-                  android:hardwareAccelerated="true">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
-                      android:windowSoftInputMode="adjustResize">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
+    function clearCustomHtmlOverride() {
+      localStorage.removeItem('digital_hub_custom_html_override');
+      localStorage.removeItem('digital_hub_custom_html_ts');
+      showToast('Resetting to built-in version...', 'gold');
+      setTimeout(() => window.location.reload(), 400);
+    }
 
-          # 4. Native Android MainActivity (Full AMOLED, File Picker, PNG Share/Save, JSON Export, Auto-Update)
-          cat << 'EOF' > android-app/app/src/main/java/com/maruf/digitalhub/MainActivity.java
-          package com.maruf.digitalhub;
+    /* Network-First Service Worker (For Hosted GitHub Pages Auto-Updates) */
+    function registerNetworkFirstSW() {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') return;
+      try {
+        const swCode = `
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request, { cache: 'no-store' })
+                .then(res => {
+                  const copy = res.clone();
+                  caches.open('digital-hub-runtime').then(c => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(url).catch(() => {});
+      } catch (e) {}
+    }
 
-          import android.app.Activity;
-          import android.content.ContentResolver;
-          import android.content.ContentValues;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.graphics.Color;
-          import android.net.ConnectivityManager;
-          import android.net.Network;
-          import android.net.NetworkCapabilities;
-          import android.net.Uri;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.os.Environment;
-          import android.provider.MediaStore;
-          import android.util.Base64;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.ValueCallback;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebResourceRequest;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.widget.Toast;
+    /* Modal Helpers */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmActionBtn').onclick = () => {
+        closeModal('confirmModal');
+        if (typeof confirmCallback === 'function') confirmCallback();
+      };
+      openModal('confirmModal');
+    }
 
-          import java.io.File;
-          import java.io.FileOutputStream;
-          import java.io.OutputStream;
+    document.querySelectorAll('.modal-backdrop').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target === el) el.classList.remove('open');
+      });
+    });
 
-          public class MainActivity extends Activity {
-              private static final String APP_URL = "__APP_URL__";
-              private static final int FILE_CHOOSER_REQ = 1001;
+    /* Boot Sequence */
+    function initApp() {
+      if (window.__DH_INIT_DONE__) return;
+      window.__DH_INIT_DONE__ = true;
+      loadState();
+      renderAll();
+      registerNetworkFirstSW();
+      setTimeout(() => {
+        const sp = document.getElementById('splashScreen');
+        if (sp) sp.classList.add('hide');
+      }, 3000);
+    }
 
-              private WebView webView;
-              private ValueCallback<Uri[]> filePathCallback;
-              private long lastBackPress = 0L;
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-
-                  getWindow().setStatusBarColor(Color.BLACK);
-                  getWindow().setNavigationBarColor(Color.BLACK);
-
-                  webView = new WebView(this);
-                  webView.setBackgroundColor(Color.BLACK);
-                  setContentView(webView);
-
-                  WebSettings s = webView.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setDatabaseEnabled(true);
-                  s.setAllowFileAccess(true);
-                  s.setAllowContentAccess(true);
-                  s.setUseWideViewPort(true);
-                  s.setLoadWithOverviewMode(true);
-                  s.setSupportZoom(false);
-                  s.setBuiltInZoomControls(false);
-                  s.setDisplayZoomControls(false);
-                  s.setCacheMode(isOnline() ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
-
-                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
-
-                  webView.setWebViewClient(new WebViewClient() {
-                      @Override
-                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                          String url = request.getUrl().toString();
-                          if (url.contains("upd=")) {
-                              view.clearCache(true);
-                          }
-                          return false;
-                      }
-
-                      @Override
-                      public void onPageFinished(WebView view, String url) {
-                          super.onPageFinished(view, url);
-                          injectNativeBridge(view);
-                      }
-                  });
-
-                  webView.setWebChromeClient(new WebChromeClient() {
-                      @Override
-                      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                          if (filePathCallback != null) {
-                              filePathCallback.onReceiveValue(null);
-                          }
-                          filePathCallback = callback;
-                          try {
-                              Intent intent = params.createIntent();
-                              startActivityForResult(intent, FILE_CHOOSER_REQ);
-                              return true;
-                          } catch (Exception e) {
-                              filePathCallback = null;
-                              Toast.makeText(MainActivity.this, "Cannot open file picker", Toast.LENGTH_SHORT).show();
-                              return false;
-                          }
-                      }
-                  });
-
-                  webView.loadUrl(APP_URL);
-              }
-
-              private boolean isOnline() {
-                  try {
-                      ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-                      if (cm == null) return true;
-                      Network net = cm.getActiveNetwork();
-                      if (net == null) return false;
-                      NetworkCapabilities caps = cm.getNetworkCapabilities(net);
-                      return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
-                  } catch (Exception e) {
-                      return true;
-                  }
-              }
-
-              private void injectNativeBridge(WebView view) {
-                  String js = "(function(){"
-                          + "if(window.__DH_NATIVE_BRIDGE__) return;"
-                          + "window.__DH_NATIVE_BRIDGE__=true;"
-                          + "navigator.canShare=function(d){return !!(d&&d.files&&d.files.length);};"
-                          + "navigator.share=function(d){"
-                          + "  return new Promise(function(res,rej){"
-                          + "    try{"
-                          + "      if(d&&d.files&&d.files.length){"
-                          + "        var f=d.files[0];"
-                          + "        var fr=new FileReader();"
-                          + "        fr.onloadend=function(){AndroidBridge.shareFile(fr.result,f.name||'digital_hub.png');res();};"
-                          + "        fr.onerror=function(){rej(new Error('read fail'));};"
-                          + "        fr.readAsDataURL(f);"
-                          + "      }else{res();}"
-                          + "    }catch(e){rej(e);}"
-                          + "  });"
-                          + "};"
-                          + "var origClick=HTMLAnchorElement.prototype.click;"
-                          + "HTMLAnchorElement.prototype.click=function(){"
-                          + "  if(this.download&&this.href){"
-                          + "    var name=this.download;"
-                          + "    var href=this.href;"
-                          + "    if(href.indexOf('data:')===0){"
-                          + "      AndroidBridge.saveFile(href,name);return;"
-                          + "    }"
-                          + "    if(href.indexOf('blob:')===0){"
-                          + "      fetch(href).then(function(r){return r.blob();}).then(function(b){"
-                          + "        var fr=new FileReader();"
-                          + "        fr.onloadend=function(){AndroidBridge.saveFile(fr.result,name);};"
-                          + "        fr.readAsDataURL(b);"
-                          + "      });return;"
-                          + "    }"
-                          + "  }"
-                          + "  return origClick.apply(this,arguments);"
-                          + "};"
-                          + "})();";
-                  view.evaluateJavascript(js, null);
-              }
-
-              @Override
-              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-                  super.onActivityResult(requestCode, resultCode, data);
-                  if (requestCode == FILE_CHOOSER_REQ && filePathCallback != null) {
-                      Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
-                      filePathCallback.onReceiveValue(results);
-                      filePathCallback = null;
-                  }
-              }
-
-              @Override
-              public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) {
-                      webView.goBack();
-                      return;
-                  }
-                  long now = System.currentTimeMillis();
-                  if (now - lastBackPress < 2000) {
-                      super.onBackPressed();
-                  } else {
-                      lastBackPress = now;
-                      Toast.makeText(this, "Press back again to exit", Toast.LENGTH_SHORT).show();
-                  }
-              }
-
-              private class AndroidBridge {
-                  @JavascriptInterface
-                  public void saveFile(String dataUrl, String fileName) {
-                      handleDataUrl(dataUrl, fileName, false);
-                  }
-
-                  @JavascriptInterface
-                  public void shareFile(String dataUrl, String fileName) {
-                      handleDataUrl(dataUrl, fileName, true);
-                  }
-              }
-
-              private void handleDataUrl(String dataUrl, String fileName, boolean shareAfterSave) {
-                  runOnUiThread(() -> {
-                      try {
-                          int comma = dataUrl.indexOf(',');
-                          if (comma < 0) return;
-                          String meta = dataUrl.substring(0, comma);
-                          String mime = "application/octet-stream";
-                          int colon = meta.indexOf(':');
-                          int semi = meta.indexOf(';');
-                          if (colon >= 0 && semi > colon) {
-                              mime = meta.substring(colon + 1, semi);
-                          }
-                          byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
-                          String safeName = (fileName == null || fileName.trim().isEmpty())
-                                  ? ("digital_hub_" + System.currentTimeMillis())
-                                  : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
-
-                          boolean isImage = mime.startsWith("image/");
-                          Uri savedUri = null;
-
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                              ContentResolver resolver = getContentResolver();
-                              ContentValues cv = new ContentValues();
-                              cv.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
-                              cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-                              cv.put(
-                                      MediaStore.MediaColumns.RELATIVE_PATH,
-                                      (isImage ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_DOWNLOADS) + "/DigitalHub"
-                              );
-                              Uri collection = isImage
-                                      ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-                                      : MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-                              savedUri = resolver.insert(collection, cv);
-                              if (savedUri != null) {
-                                  try (OutputStream os = resolver.openOutputStream(savedUri)) {
-                                      if (os != null) os.write(bytes);
-                                  }
-                              }
-                          } else {
-                              File dir = getExternalFilesDir(isImage ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_DOWNLOADS);
-                              if (dir != null) {
-                                  if (!dir.exists()) dir.mkdirs();
-                                  File out = new File(dir, safeName);
-                                  try (FileOutputStream fos = new FileOutputStream(out)) {
-                                      fos.write(bytes);
-                                  }
-                                  savedUri = Uri.fromFile(out);
-                              }
-                          }
-
-                          if (shareAfterSave && savedUri != null) {
-                              Intent shareIntent = new Intent(Intent.ACTION_SEND);
-                              shareIntent.setType(mime);
-                              shareIntent.putExtra(Intent.EXTRA_STREAM, savedUri);
-                              shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                              startActivity(Intent.createChooser(shareIntent, "Share via"));
-                          } else {
-                              String loc = isImage ? "Pictures/DigitalHub" : "Downloads/DigitalHub";
-                              Toast.makeText(MainActivity.this, "Saved to " + loc + "/" + safeName, Toast.LENGTH_LONG).show();
-                          }
-                      } catch (Exception e) {
-                          Toast.makeText(MainActivity.this, "Save failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                      }
-                  });
-              }
-          }
-          EOF
-
-          sed -i "s|__APP_URL__|${APP_URL}|g" android-app/app/src/main/java/com/maruf/digitalhub/MainActivity.java
-
-      - name: Accept Android SDK Licenses & Build APK
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          cd android-app
-          gradle assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../DigitalHub.apk
-
-      - name: Upload DigitalHub.apk Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: DigitalHub-APK
-          path: DigitalHub.apk
-
-      - name: Publish DigitalHub.apk to GitHub Releases
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh release view v1.0 >/dev/null 2>&1; then
-            gh release upload v1.0 DigitalHub.apk --clobber
-          else
-            gh release create v1.0 DigitalHub.apk \
-              --title "Digital Hub Android App" \
-              --notes "Digital Hub Android APK with custom AMOLED & Metallic Gold icon. Syncs live with GitHub Pages for zero-uninstall updates."
-          fi
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
