@@ -2,19 +2,25 @@
 <html lang="en" style="color-scheme: dark;">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Digital Hub — client advance, pack and credit ledger." />
   <meta name="color-scheme" content="dark only" />
   <meta name="supported-color-schemes" content="dark" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23000'/%3E%3Cpath d='M50 18 82 38 50 58 18 38Z' fill='none' stroke='%23E3C87C' stroke-width='7'/%3E%3Cpath d='M20 58 50 76 80 58' fill='none' stroke='%2334D399' stroke-width='7'/%3E%3C/svg%3E" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Digital Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Google Identity Services (Drive backup auth). Loaded async; the app
+       works fully without it, and loadGis() can re-inject it if this fails. -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       color-scheme: dark only;
@@ -1281,6 +1287,244 @@
       gap: 6px;
       font-size: 12px;
     }
+    /* Accessibility: visible keyboard focus + reduced motion */
+    :focus-visible { outline: 2px solid var(--mint-bright); outline-offset: 2px; }
+    .client-top { cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* ============================================================
+       Premium design refresh (2026-12-29)
+       AMOLED black + metallic gold + emerald, elevated: layered
+       gradients, glass surfaces, refined type scale, soft shadows,
+       micro-interactions. Variable-driven; no layout restructure.
+       ============================================================ */
+    :root {
+      --blurple: #5865F2;
+      --gold-100: #FBF3D5; --gold-300: #F0D98C; --gold-500: #D9B44A; --gold-700: #9A7B24;
+      --emerald-300: #6EE7B7; --emerald-500: #10B981;
+      --glass: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 55%, rgba(217,180,74,.04));
+      --glass-strong: linear-gradient(165deg, rgba(255,255,255,.08), rgba(255,255,255,.02) 60%, rgba(16,185,129,.05));
+      --card-grad: linear-gradient(165deg, #10131B 0%, #08090D 58%, #0A0E0C 100%);
+      --shell-grad: radial-gradient(120% 60% at 50% -10%, rgba(217,180,74,.13), transparent 55%),
+                    radial-gradient(90% 45% at 110% 0%, rgba(16,185,129,.10), transparent 55%),
+                    linear-gradient(180deg, #0B0D13 0%, #050607 100%);
+      --gold-grad: linear-gradient(135deg, #F9E7AC 0%, #E9C860 45%, #C99B2E 100%);
+      --gold-text-grad: linear-gradient(92deg, #FBF3D5, #EFD27E 55%, #D9B44A);
+      --emerald-grad: linear-gradient(135deg, #123B2E, #0A241C);
+      --ring-gold: 0 0 0 3px rgba(217,180,74,.22);
+      --shadow-card: 0 10px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+      --shadow-pop: 0 24px 64px rgba(0,0,0,.85), 0 0 0 1px rgba(217,180,74,.08), inset 0 1px 0 rgba(255,255,255,.06);
+      --ease-out: cubic-bezier(.22,1,.36,1);
+      --radius-lg: 18px; --radius-md: 14px; --radius-sm: 11px;
+    }
+    html, body {
+      font-size: 13.5px; line-height: 1.45; letter-spacing: .1px;
+      background: radial-gradient(90% 50% at 50% -5%, rgba(217,180,74,.10), transparent 60%), #000;
+    }
+    ::selection { background: rgba(217,180,74,.35); color: #FFF8E1; }
+
+    /* Shell + ambient glow */
+    .amoled-safe-frame { padding: calc(env(safe-area-inset-top,0px) + 6px) calc(env(safe-area-inset-right,0px) + 6px) calc(env(safe-area-inset-bottom,0px) + 6px) calc(env(safe-area-inset-left,0px) + 6px); }
+    .amoled-shell-frame {
+      background: var(--shell-grad); border-color: rgba(217,180,74,.20); border-radius: 22px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+
+    /* Splash */
+    #splashScreen { background: radial-gradient(70% 45% at 50% 38%, rgba(217,180,74,.16), transparent 65%), #000; }
+    .splash-badge { border-radius: 26px; background: var(--glass-strong); backdrop-filter: blur(8px);
+      box-shadow: 0 0 60px rgba(217,180,74,.28), var(--shadow-card); animation: dhFloat 2.6s var(--ease-out) infinite alternate; }
+    .splash-title { font-size: 30px; letter-spacing: -.4px; background: var(--gold-text-grad);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+    .splash-bar-track { height: 6px; background: rgba(255,255,255,.06); border-color: rgba(110,231,183,.18); }
+    .splash-bar-fill { background: linear-gradient(90deg, #F9E7AC, #D9B44A, #10B981); box-shadow: 0 0 14px rgba(217,180,74,.55); }
+    .splash-owner-pill { background: var(--glass); backdrop-filter: blur(8px); border-color: rgba(217,180,74,.45); }
+    @keyframes dhFloat { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+    /* Header */
+    .app-header { padding: 12px 16px; background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0));
+      backdrop-filter: blur(14px); border-bottom-color: rgba(217,180,74,.14); }
+    .brand-wrap { gap: 12px; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 13px; background: var(--glass-strong);
+      border-color: rgba(217,180,74,.55); box-shadow: 0 6px 18px rgba(217,180,74,.20), inset 0 1px 0 rgba(255,255,255,.10); }
+    .brand-title { font-size: 19.5px; letter-spacing: -.35px; background: var(--gold-text-grad);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+    .brand-sub { font-size: 11.5px; letter-spacing: .25px; text-transform: uppercase; color: #7FBFA6; }
+
+    /* KPI cards */
+    .kpi-grid { gap: 10px; padding: 12px 16px 11px; background: transparent; border-bottom-color: rgba(255,255,255,.05); }
+    .kpi-card { position: relative; overflow: hidden; border-radius: var(--radius-md); padding: 11px 12px 12px; gap: 8px;
+      background: var(--glass), var(--card-grad); border-color: rgba(110,231,183,.20); box-shadow: var(--shadow-card);
+      transition: transform .25s var(--ease-out), border-color .25s ease; }
+    .kpi-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(110,231,183,.75), transparent); }
+    .kpi-card.gold-kpi { border-color: rgba(217,180,74,.42); }
+    .kpi-card.gold-kpi::before { background: linear-gradient(90deg, transparent, rgba(240,217,140,.95), transparent); }
+    .kpi-label { font-size: 10.5px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+    .kpi-val { font-size: clamp(14px, 4.4vw, 17px); font-weight: 800; letter-spacing: -.4px; }
+
+    /* Nav tabs */
+    .nav-tabs { gap: 6px; padding: 10px 16px; background: transparent; border-bottom-color: rgba(255,255,255,.05); }
+    .nav-tab { height: 38px; border-radius: 12px; font-size: 12.5px; letter-spacing: .2px;
+      background: rgba(255,255,255,.025); border-color: rgba(110,231,183,.16); color: #8FD8BC;
+      transition: all .25s var(--ease-out); }
+    .nav-tab svg { transition: transform .25s var(--ease-out); }
+    .nav-tab.active { background: linear-gradient(160deg, rgba(217,180,74,.28), rgba(217,180,74,.08));
+      border-color: rgba(240,217,140,.65); color: #F9E7AC;
+      box-shadow: 0 8px 22px rgba(217,180,74,.20), inset 0 1px 0 rgba(255,255,255,.14); }
+    .nav-tab.active svg { transform: scale(1.14); }
+    .nav-tab:active { transform: scale(.97); }
+
+    /* Panels / sub-bars / search */
+    .tab-panel { background: transparent; }
+    .tab-panel.active { animation: dhPanelIn .32s var(--ease-out); }
+    @keyframes dhPanelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .sub-bar { padding: 11px 16px; background: rgba(255,255,255,.018); backdrop-filter: blur(10px);
+      border-bottom-color: rgba(255,255,255,.05); }
+    .packs-sub-title { font-size: 14.5px; letter-spacing: -.1px; }
+    .search-input { height: 38px; border-radius: 12px; font-size: 13px; padding-left: 36px;
+      background: rgba(0,0,0,.55); border-color: rgba(110,231,183,.18);
+      transition: border-color .2s ease, box-shadow .2s ease; }
+    .search-input:focus { border-color: rgba(217,180,74,.65); box-shadow: var(--ring-gold); }
+    .logs-badge { height: 38px; border-radius: 12px; background: var(--glass); border-color: rgba(110,231,183,.20); }
+    .scroll-list { padding: 12px 16px calc(16px + env(safe-area-inset-bottom,0px)); gap: 11px; background: transparent;
+      scrollbar-width: thin; scrollbar-color: rgba(217,180,74,.35) transparent; }
+    .scroll-list::-webkit-scrollbar { width: 4px; display: block; }
+    .scroll-list::-webkit-scrollbar-thumb { background: rgba(217,180,74,.35); border-radius: 999px; }
+
+    /* Buttons */
+    .btn { height: 37px; padding: 0 14px; border-radius: 12px; font-size: 12.5px; letter-spacing: .15px;
+      transition: transform .16s var(--ease-out), box-shadow .22s ease, filter .22s ease, border-color .22s ease; }
+    .btn:hover { filter: brightness(1.09); }
+    .btn:active { transform: scale(.955); }
+    .btn:disabled { opacity: .45; filter: grayscale(.35); pointer-events: none; }
+    .btn-gold-solid { background: var(--gold-grad); border-color: rgba(251,243,213,.85); color: #171204;
+      box-shadow: 0 8px 22px rgba(217,180,74,.30), inset 0 1px 0 rgba(255,255,255,.65); }
+    .btn-gold-outline, .btn-receipt { background: linear-gradient(160deg, rgba(217,180,74,.14), rgba(217,180,74,.03));
+      border-color: rgba(217,180,74,.45); }
+    .btn-dark-emerald { background: var(--emerald-grad); border-color: rgba(110,231,183,.32);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+    .btn-amoled-emerald { background: rgba(0,0,0,.55); border-color: rgba(110,231,183,.30); }
+    .btn-rose { background: linear-gradient(160deg, rgba(243,117,139,.16), rgba(243,117,139,.04));
+      border-color: rgba(243,117,139,.42); }
+    .icon-btn { width: 35px; height: 35px; border-radius: 11px; background: var(--glass);
+      border-color: rgba(110,231,183,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+      transition: transform .16s var(--ease-out), filter .2s ease, border-color .2s ease; }
+    .icon-btn:hover { filter: brightness(1.15); }
+    .icon-btn.cloud-btn { width: 42px; height: 42px; border-radius: 13px; border-color: rgba(110,231,183,.35);
+      box-shadow: 0 8px 20px rgba(16,185,129,.16), inset 0 1px 0 rgba(255,255,255,.08); }
+    .icon-btn.rose { background: linear-gradient(160deg, rgba(243,117,139,.16), rgba(243,117,139,.04)); border-color: rgba(243,117,139,.40); }
+
+    /* Cards */
+    .card { border-radius: var(--radius-lg); padding: 14px; gap: 12px;
+      background: var(--glass), var(--card-grad); border-color: rgba(110,231,183,.17);
+      box-shadow: var(--shadow-card); animation: dhCardIn .38s var(--ease-out) both;
+      transition: transform .25s var(--ease-out), border-color .25s ease, box-shadow .25s ease; }
+    @keyframes dhCardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (hover: hover) {
+      .card:hover { transform: translateY(-2px); border-color: rgba(217,180,74,.38);
+        box-shadow: 0 16px 36px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06); }
+      .kpi-card:hover { transform: translateY(-2px); }
+    }
+    .client-name { font-size: 15.5px; font-weight: 800; letter-spacing: -.2px; }
+    .uid-chip { border-radius: 8px; padding: 4px 8px; background: rgba(0,0,0,.55);
+      border-color: rgba(110,231,183,.22); transition: all .2s ease; }
+    .uid-chip:active { transform: scale(.96); }
+    .bal-pill { padding: 5px 12px; font-size: 12px; font-weight: 800;
+      background: linear-gradient(135deg, rgba(16,185,129,.22), rgba(16,185,129,.06));
+      border-color: rgba(110,231,183,.42); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+    .bal-pill.due { background: linear-gradient(135deg, rgba(243,117,139,.24), rgba(243,117,139,.06));
+      border-color: rgba(243,117,139,.48); }
+    .client-actions-left .btn { height: 33px; padding: 0 13px; font-size: 11.5px; }
+    .pack-name { font-size: 16px; font-weight: 800; letter-spacing: -.2px; }
+    .pack-credit-pill { background: linear-gradient(135deg, rgba(16,185,129,.20), rgba(16,185,129,.05));
+      border-color: rgba(110,231,183,.38); font-weight: 700; }
+    .pack-price-pill { padding: 5px 13px; font-size: 12.5px; font-weight: 800;
+      background: linear-gradient(160deg, rgba(217,180,74,.18), rgba(217,180,74,.04)); border-color: rgba(217,180,74,.48); }
+    .pack-items-box, .deliver-contents-box, .summary-box, .adv-bal-bar { border-radius: var(--radius-md);
+      background: rgba(0,0,0,.45); border-color: rgba(110,231,183,.15);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.03); }
+    .pack-items-box li::before, .deliver-contents-list li::before {
+      width: 5px; height: 5px; transform: rotate(45deg); border-radius: 1px; background: var(--gold-500); }
+    .pack-actions .btn { height: 34px; border-radius: 11px; }
+    .tx-client-line { font-size: 14.5px; font-weight: 800; }
+    .tx-badge { font-weight: 700; letter-spacing: .2px; }
+    .tx-badge.delivery { background: linear-gradient(135deg, rgba(217,180,74,.20), rgba(217,180,74,.05)); border-color: rgba(217,180,74,.45); }
+    .tx-badge.deposit { background: linear-gradient(135deg, rgba(16,185,129,.22), rgba(16,185,129,.05)); border-color: rgba(110,231,183,.40); }
+    .tx-btns .btn { height: 34px; border-radius: 11px; }
+    .empty-state { border: 1px dashed rgba(110,231,183,.25); border-radius: var(--radius-lg);
+      background: rgba(255,255,255,.02); padding: 40px 18px; font-size: 13px; }
+
+    /* Footer */
+    .app-footer { padding: 10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+      background: rgba(255,255,255,.025); backdrop-filter: blur(14px); border-top-color: rgba(217,180,74,.13); }
+    .footer-dot { box-shadow: 0 0 10px rgba(110,231,183,.9); animation: dhPulse 2.2s ease-in-out infinite; }
+    @keyframes dhPulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+
+    /* Modals */
+    .modal-backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(10px) saturate(1.25); padding: 16px; }
+    .modal-backdrop.open { animation: dhFadeIn .22s ease both; }
+    @keyframes dhFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card { max-width: 460px; border-radius: 22px; background: var(--glass-strong), var(--card-grad);
+      border-color: rgba(217,180,74,.42); box-shadow: var(--shadow-pop); }
+    .modal-backdrop.open .modal-card { animation: dhModalIn .34s var(--ease-out) both; }
+    @keyframes dhModalIn { from { opacity: 0; transform: translateY(16px) scale(.975); } to { opacity: 1; transform: none; } }
+    .modal-card.emerald-border { border-color: rgba(110,231,183,.36); }
+    .modal-head { padding: 16px 18px 13px; background: linear-gradient(180deg, rgba(255,255,255,.05), transparent);
+      border-bottom-color: rgba(255,255,255,.06); }
+    .modal-head.elevated { background: linear-gradient(180deg, rgba(217,180,74,.10), transparent); }
+    .modal-title { font-size: 17px; letter-spacing: -.25px; }
+    .modal-subtitle { font-size: 12.5px; }
+    .modal-body { padding: 16px 18px; gap: 14px; background: transparent; }
+    .modal-foot { padding: 6px 18px calc(16px + env(safe-area-inset-bottom,0px)); background: transparent; }
+    .modal-foot .btn { height: 40px; padding: 0 17px; font-size: 13px; border-radius: 12px; }
+    .modal-foot.split { padding: 12px 18px calc(16px + env(safe-area-inset-bottom,0px));
+      border-top-color: rgba(255,255,255,.06); gap: 11px; }
+
+    /* Forms */
+    .field { gap: 6px; }
+    .field label { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #8FD8BC; }
+    .input, .textarea { border-radius: 12px; padding: 11px 13px; font-size: 14px;
+      background: rgba(0,0,0,.55); border-color: rgba(110,231,183,.20);
+      transition: border-color .2s ease, box-shadow .2s ease; }
+    .input:focus, .textarea:focus { border-color: rgba(217,180,74,.68); box-shadow: var(--ring-gold); }
+    .deliver-picker-box { border-radius: var(--radius-md); background: rgba(0,0,0,.45);
+      border-color: rgba(217,180,74,.45); transition: all .2s ease; }
+    .deliver-picker-box:active { transform: scale(.99); }
+    .choose-chip { border-radius: 10px; background: var(--emerald-grad); border-color: rgba(110,231,183,.35); }
+    .deliver-summary-box { border-radius: var(--radius-md); background: var(--glass), rgba(0,0,0,.35);
+      border-color: rgba(217,180,74,.25); }
+    .pack-option-card { border-radius: var(--radius-md); padding: 13px 14px; background: rgba(0,0,0,.45);
+      border-color: rgba(110,231,183,.16); transition: all .22s var(--ease-out); }
+    .pack-option-card.selected { background: linear-gradient(160deg, rgba(217,180,74,.16), rgba(0,0,0,.35));
+      border-color: rgba(240,217,140,.70); box-shadow: 0 10px 26px rgba(217,180,74,.16); }
+    .stat-tile { border-radius: 12px; padding: 10px 11px; background: rgba(0,0,0,.45);
+      border-color: rgba(110,231,183,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+    .png-frame { border-radius: var(--radius-lg); padding: 10px; background: rgba(0,0,0,.55);
+      border-color: rgba(217,180,74,.30); box-shadow: var(--shadow-card); }
+    .png-preview { border-radius: 12px; }
+
+    /* Toast */
+    #toast { bottom: calc(64px + env(safe-area-inset-bottom,0px)); padding: 10px 18px; font-size: 12.5px;
+      background: rgba(10,12,17,.88); backdrop-filter: blur(14px); border-color: rgba(217,180,74,.55);
+      box-shadow: 0 16px 40px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.08);
+      transition: opacity .28s var(--ease-out), transform .28s var(--ease-out); }
+    #toast.emerald { border-color: rgba(110,231,183,.55); }
+    #toast.rose { border-color: rgba(243,117,139,.55); }
+
+    /* Focus + motion preferences (kept, strengthened) */
+    :focus-visible { outline: 2px solid var(--gold-300); outline-offset: 2px; border-radius: 6px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+    @media (max-width: 380px) {
+      .brand-sub { display: none; }
+      .kpi-grid, .nav-tabs, .sub-bar, .scroll-list { padding-left: 12px; padding-right: 12px; }
+      .client-actions-left .btn { padding: 0 10px; }
+    }
   </style>
 </head>
 <body>
@@ -1360,15 +1604,15 @@
 
       <!-- Stationary 3 Navigation Tabs -->
       <nav class="nav-tabs" role="tablist">
-        <button class="nav-tab active" id="tabBtn-clients" onclick="switchTab('clients')">
+        <button type="button" role="tab" aria-selected="true" aria-controls="panel-clients" class="nav-tab active" id="tabBtn-clients" onclick="switchTab('clients')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           Clients
         </button>
-        <button class="nav-tab" id="tabBtn-packs" onclick="switchTab('packs')">
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-packs" class="nav-tab" id="tabBtn-packs" onclick="switchTab('packs')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
           Packs
         </button>
-        <button class="nav-tab" id="tabBtn-history" onclick="switchTab('history')">
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-history" class="nav-tab" id="tabBtn-history" onclick="switchTab('history')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
           History
         </button>
@@ -1379,7 +1623,7 @@
         <div class="sub-bar">
           <div class="search-box">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-            <input id="clientSearch" class="search-input" type="text" placeholder="Search client name or UID..." oninput="renderClients()" />
+            <input id="clientSearch" class="search-input" type="search" aria-label="Search clients by name or UID" autocomplete="off" placeholder="Search client name or UID..." oninput="renderClients()" />
           </div>
           <button class="btn btn-gold-solid" onclick="openClientForm()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
@@ -1415,7 +1659,7 @@
         <div class="sub-bar">
           <div class="search-box">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-            <input id="historySearch" class="search-input" type="text" placeholder="Search transaction ID, client, UID, or pack..." oninput="renderHistory()" />
+            <input id="historySearch" class="search-input" type="search" aria-label="Search transactions" autocomplete="off" placeholder="Search transaction ID, client, UID, or pack..." oninput="renderHistory()" />
           </div>
           <div id="historyLogsCount" class="logs-badge">0 Logs</div>
         </div>
@@ -1449,16 +1693,16 @@
       <div class="modal-body">
         <input type="hidden" id="editClientId" />
         <div class="field">
-          <label>Client Name</label>
+          <label for="cName">Client Name</label>
           <input id="cName" class="input" type="text" placeholder="Enter client name" />
         </div>
         <div class="field">
-          <label>Player / Account UID</label>
+          <label for="cUid">Player / Account UID</label>
           <input id="cUid" class="input mono" type="text" placeholder="Enter player UID" />
         </div>
         <div class="field">
-          <label>Initial Advance Balance (€)</label>
-          <input id="cAdvance" class="input mono" type="number" step="0.01" placeholder="0" />
+          <label for="cAdvance">Initial Advance Balance (€)</label>
+          <input id="cAdvance" class="input mono" type="number" step="0.01" inputmode="decimal" placeholder="0" />
         </div>
       </div>
       <div class="modal-foot">
@@ -1503,8 +1747,8 @@
           <strong id="advCurrentBalVal" class="mono" style="font-size:15.5px;color:#EDDDAC;">€0.00</strong>
         </div>
         <div class="field">
-          <label>Deposit Amount (€)</label>
-          <input id="advAmount" class="input mono" type="number" step="0.01" min="0.01" placeholder="0.00" />
+          <label for="advAmount">Deposit Amount (€)</label>
+          <input id="advAmount" class="input mono" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" />
         </div>
       </div>
       <div class="modal-foot">
@@ -1591,21 +1835,21 @@
       <div class="modal-body">
         <input type="hidden" id="editPackId" />
         <div class="field">
-          <label>Pack Name</label>
+          <label for="pName">Pack Name</label>
           <input id="pName" class="input" type="text" placeholder="e.g., Pack 6" />
         </div>
         <div class="field-row-2">
           <div class="field">
-            <label>Price (€ EUR)</label>
-            <input id="pPrice" class="input mono" type="number" step="0.01" placeholder="10.00" />
+            <label for="pPrice">Price (€ EUR)</label>
+            <input id="pPrice" class="input mono" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="10.00" />
           </div>
           <div class="field">
-            <label>Credits ($ USD)</label>
+            <label for="pCredits">Credits ($ USD)</label>
             <input id="pCredits" class="input" type="text" placeholder="$20 (Frontier $10 + Voucher $10)" />
           </div>
         </div>
         <div class="field">
-          <label>Pack Contents (One Item Per Line)</label>
+          <label for="pItems">Pack Contents (One Item Per Line)</label>
           <textarea id="pItems" class="textarea" placeholder="5,000 Gold&#10;120-Hour Speedups&#10;1,000 Frontier Credits"></textarea>
         </div>
       </div>
@@ -1667,6 +1911,42 @@
           </button>
         </div>
         <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
+        <button class="btn btn-dark-emerald" style="width:100%;height:42px;border-radius:13px;" onclick="shareBackupJSON()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          Share Backup
+        </button>
+
+        <div class="divider"></div>
+
+        <!-- Google Drive auto-backup (private appDataFolder) -->
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;font-weight:700;color:#EFDC9E;">Google Drive Backup</div>
+          <div id="driveStatus" role="status" aria-live="polite" style="font-size:12px;line-height:1.5;color:#BBF0D9;">Not connected</div>
+          <div id="driveLastBackup" style="font-size:11.5px;color:#4B977D;">Last Drive backup: never</div>
+          <div id="driveWebViewWarning" style="display:none;font-size:11.5px;line-height:1.5;color:#F4E7B3;border:1px solid var(--border-gold-modal);border-radius:11px;padding:9px 11px;">
+            Google sign-in may be blocked inside the app WebView. If Connect fails here, use Share Backup to save the JSON to Drive manually, or open
+            https://deanosmith555-beep.github.io/digital-hub/ in Chrome — but note Chrome keeps separate app data, so first Share/Export the backup from this app and Import it in Chrome before backing up from there.
+          </div>
+          <div class="field">
+            <label for="googleClientIdInput">Google Client ID</label>
+            <input id="googleClientIdInput" class="input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+                   placeholder="xxxx.apps.googleusercontent.com" oninput="saveGoogleClientId(this.value)" />
+          </div>
+          <div style="font-size:11px;line-height:1.45;color:#4B977D;">
+            Client ID is a public identifier, not a secret — it is safe to save here. Never enter a client secret.
+            Backup goes to Drive's private app folder (appDataFolder), not your visible Drive files.
+          </div>
+          <div class="backup-grid">
+            <button id="driveConnectBtn" class="btn btn-amoled-emerald" style="width:100%;height:42px;border-radius:13px;" onclick="connectGoogleDrive()">Connect Google Drive</button>
+            <button id="driveBackupBtn" class="btn btn-gold-solid" style="width:100%;height:42px;border-radius:13px;" onclick="backupToDriveNow()">Backup Now</button>
+            <button id="driveRestoreBtn" class="btn btn-dark-emerald" style="width:100%;height:42px;border-radius:13px;" onclick="restoreFromDrive()">Restore from Drive</button>
+            <button id="driveDisconnectBtn" class="btn btn-rose" style="width:100%;height:42px;border-radius:13px;" onclick="disconnectGoogleDrive()">Disconnect</button>
+          </div>
+          <label for="driveAutoToggle" style="display:flex;align-items:center;gap:9px;font-size:12.5px;color:#BBF0D9;cursor:pointer;">
+            <input id="driveAutoToggle" type="checkbox" onchange="saveDriveAutoToggle(this.checked)" style="width:18px;height:18px;accent-color:#34D399;" />
+            Auto-backup to Drive after data changes
+          </label>
+        </div>
 
         <div class="divider"></div>
 
@@ -1709,7 +1989,7 @@
     </div>
   </div>
 
-  <div id="toast"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <script>
     /* Zero-Uninstall Custom HTML Override Loader */
@@ -1763,13 +2043,11 @@
     ];
     const DAILY_BACKUP_KEY = 'digital_hub_daily_auto_backups';
 
+    /* Fresh installs start with the pack catalog only. Client/financial seed
+       data was removed: it exposed real client balances/UIDs in the public
+       repo. Existing installs keep their localStorage data untouched. */
     const SEED_DATA = {
-      clients: [
-        { id: "c_1795524436804", name: "Unstable One", uid: "1635631", phone: "", advanceBalance: 37, createdAt: "2026-11-24T12:47:16.804Z" },
-        { id: "c_1795524478192", name: "Ixosa", uid: "1848563", phone: "", advanceBalance: 29, createdAt: "2026-11-24T12:47:58.193Z" },
-        { id: "c_1795524503225", name: "Jimmbo", uid: "1784153", phone: "", advanceBalance: 80, createdAt: "2026-11-24T12:48:23.225Z" },
-        { id: "c_1795524547460", name: "Charlie", uid: "1825001", phone: "", advanceBalance: 65, createdAt: "2026-11-24T12:49:07.460Z" }
-      ],
+      clients: [],
       packs: [
         {
           id: "pack_1", name: "Pack 1", price: 8, credits: "$15 (Frontier $5 + Voucher $10)",
@@ -1792,36 +2070,7 @@
           items: ["5,000 Gold", "120-Hour Speedups", "1,500 Frontier Credits", "20 Specialization Tokens", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"]
         }
       ],
-      transactions: [
-        {
-          id: "TX-632925", date: "11/25/2026, 11:12:06 UTC", clientId: "c_1795524547460", clientName: "Charlie", clientUid: "1825001", clientPhone: "",
-          type: "DELIVERY", packId: "pack_3", packName: "Pack 3", packPrice: 15, credits: "$30 (Frontier $10 + Voucher $20)",
-          items: ["5,000 Gold", "120-Hour Speedups", "1,000 Frontier Credits", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"],
-          prevBalance: 80, newBalance: 65
-        },
-        {
-          id: "TX-535217", date: "11/25/2026, 11:11:32 UTC", clientId: "c_1795524478192", clientName: "Ixosa", clientUid: "1848563", clientPhone: "",
-          type: "DELIVERY", packId: "pack_5", packName: "Pack 5", packPrice: 18, credits: "$35 (Frontier $15 + Voucher $20)",
-          items: ["5,000 Gold", "120-Hour Speedups", "1,500 Frontier Credits", "20 Specialization Tokens", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"],
-          prevBalance: 47, newBalance: 29
-        },
-        {
-          id: "TX-734660", date: "11/25/2026, 11:11:14 UTC", clientId: "c_1795524436804", clientName: "Unstable One", clientUid: "1635631", clientPhone: "",
-          type: "DELIVERY", packId: "pack_3", packName: "Pack 3", packPrice: 15, credits: "$30 (Frontier $10 + Voucher $20)",
-          items: ["5,000 Gold", "120-Hour Speedups", "1,000 Frontier Credits", "Frontier Pioneer Avatar Frame (7D)", "$20 Voucher ($10 + $10)"],
-          prevBalance: 52, newBalance: 37
-        },
-        {
-          id: "TX-382384", date: "11/24/2026, 12:49:22 UTC", clientId: "c_1795524478192", clientName: "Ixosa", clientUid: "1848563", clientPhone: "",
-          type: "DELIVERY", packId: "pack_4", packName: "Pack 4", packPrice: 13, credits: "$25 (Frontier $15 + Voucher $10)",
-          items: ["5,000 Gold", "120-Hour Speedups", "1,500 Frontier Credits", "20 Specialization Tokens", "Frontier Pioneer Avatar Frame (7D)", "$10 Voucher"],
-          prevBalance: 60, newBalance: 47
-        },
-        { id: "TX-903111", date: "11/24/2026, 12:49:07 UTC", clientId: "c_1795524547460", clientName: "Charlie", clientUid: "1825001", clientPhone: "", type: "ADVANCE_DEPOSIT", amount: 80, prevBalance: 0, newBalance: 80 },
-        { id: "TX-170293", date: "11/24/2026, 12:48:36 UTC", clientId: "c_1795524503225", clientName: "Jimmbo", clientUid: "1784153", clientPhone: "", type: "ADVANCE_DEPOSIT", amount: 80, prevBalance: 0, newBalance: 80 },
-        { id: "TX-964034", date: "11/24/2026, 12:47:58 UTC", clientId: "c_1795524478192", clientName: "Ixosa", clientUid: "1848563", clientPhone: "", type: "ADVANCE_DEPOSIT", amount: 60, prevBalance: 0, newBalance: 60 },
-        { id: "TX-462946", date: "11/24/2026, 12:47:16 UTC", clientId: "c_1795524436804", clientName: "Unstable One", clientUid: "1635631", clientPhone: "", type: "ADVANCE_DEPOSIT", amount: 52, prevBalance: 0, newBalance: 52 }
-      ]
+      transactions: []
     };
 
     let state = { clients: [], packs: [], transactions: [] };
@@ -1868,6 +2117,52 @@
         .replace(/'/g, '&#39;');
     }
 
+    /* Safe JS-string argument inside an inline HTML handler attribute.
+       escapeHtml() alone is NOT enough there: the browser decodes &#39;
+       back to ' before running the handler, so a crafted imported
+       id/uid could break out of the string (stored XSS). JSON.stringify
+       produces a quoted, escaped string; escapeHtml then makes it safe
+       to embed in the attribute. */
+    function jsArg(value) {
+      return escapeHtml(JSON.stringify(String(value ?? '')));
+    }
+
+    function round2(n) {
+      const num = Number(n);
+      return Number.isFinite(num) ? Math.round((num + Number.EPSILON) * 100) / 100 : 0;
+    }
+
+    function uniqueId(prefix, existing) {
+      let id;
+      do {
+        id = prefix + (window.crypto && crypto.randomUUID
+          ? crypto.randomUUID().slice(0, 13)
+          : Date.now().toString(36) + Math.random().toString(36).slice(2, 9));
+      } while (existing && existing.some(x => x.id === id));
+      return id;
+    }
+
+    function uniqueTxId() {
+      let id;
+      do { id = 'TX-' + Math.floor(100000 + Math.random() * 900000); }
+      while (state.transactions.some(t => t.id === id));
+      return id;
+    }
+
+    /* Truncate canvas text with an ellipsis so long names/items
+       cannot overflow the receipt/promo artwork. */
+    function fitText(ctx, text, maxWidth) {
+      const str = String(text ?? '');
+      if (ctx.measureText(str).width <= maxWidth) return str;
+      let out = str;
+      while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
+      return out + '…';
+    }
+
+    function safeFileName(name) {
+      return String(name ?? 'digital_hub').replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '') || 'digital_hub';
+    }
+
     function showToast(msg, tone = 'gold') {
       const el = document.getElementById('toast');
       if (!el) return;
@@ -1879,30 +2174,46 @@
 
     /* Storage, Migration & Daily UTC+0 Auto-Backup */
     function normalizeState(raw) {
+      const seen = new Set();
+      const dedupeId = (id, prefix) => {
+        let out = String(id || '');
+        if (!out || seen.has(out)) out = uniqueId(prefix, null);
+        seen.add(out);
+        return out;
+      };
       const clients = Array.isArray(raw?.clients) ? raw.clients.map(c => ({
-        id: String(c.id || ('c_' + Date.now() + Math.random().toString(36).slice(2, 6))),
-        name: String(c.name || 'Unnamed'),
-        uid: String(c.uid || ''),
-        phone: String(c.phone || ''),
-        advanceBalance: Number(c.advanceBalance) || 0,
-        createdAt: c.createdAt || new Date().toISOString()
+        id: dedupeId(c?.id, 'c_'),
+        name: String(c?.name || 'Unnamed').slice(0, 120),
+        uid: String(c?.uid || '').slice(0, 64),
+        phone: String(c?.phone || '').slice(0, 40),
+        advanceBalance: round2(c?.advanceBalance),
+        createdAt: c?.createdAt || new Date().toISOString()
       })) : [];
 
       const packs = Array.isArray(raw?.packs) ? raw.packs.map(p => ({
-        id: String(p.id || ('pack_' + Date.now() + Math.random().toString(36).slice(2, 6))),
-        name: String(p.name || 'Pack'),
-        price: Number(p.price) || 0,
-        credits: String(p.credits || ''),
-        items: Array.isArray(p.items) ? p.items.map(String) : []
+        id: dedupeId(p?.id, 'pack_'),
+        name: String(p?.name || 'Pack').slice(0, 120),
+        price: Math.max(0, round2(p?.price)),
+        credits: String(p?.credits || '').slice(0, 200),
+        items: Array.isArray(p?.items) ? p.items.map(x => String(x).slice(0, 200)) : []
       })) : [];
 
       const transactions = Array.isArray(raw?.transactions) ? raw.transactions.map(t => ({
-        ...t,
-        date: toDisplayUTC(t.date),
-        prevBalance: Number(t.prevBalance) || 0,
-        newBalance: Number(t.newBalance) || 0,
-        amount: t.amount !== undefined ? Number(t.amount) : undefined,
-        packPrice: t.packPrice !== undefined ? Number(t.packPrice) : undefined
+        id: dedupeId(t?.id, 'TX-'),
+        date: toDisplayUTC(t?.date),
+        clientId: String(t?.clientId || ''),
+        clientName: String(t?.clientName || 'Unknown'),
+        clientUid: String(t?.clientUid || ''),
+        clientPhone: String(t?.clientPhone || ''),
+        type: t?.type === 'DELIVERY' ? 'DELIVERY' : 'ADVANCE_DEPOSIT',
+        packId: t?.packId ? String(t.packId) : undefined,
+        packName: t?.packName ? String(t.packName) : undefined,
+        packPrice: t?.packPrice !== undefined ? round2(t.packPrice) : undefined,
+        credits: t?.credits ? String(t.credits) : undefined,
+        items: Array.isArray(t?.items) ? t.items.map(x => String(x).slice(0, 200)) : undefined,
+        amount: t?.amount !== undefined ? round2(t.amount) : undefined,
+        prevBalance: round2(t?.prevBalance),
+        newBalance: round2(t?.newBalance)
       })) : [];
 
       return { clients, packs, transactions };
@@ -1918,20 +2229,31 @@
           data: state
         };
         const keys = Object.keys(store).sort();
-        while (keys.length > 14) {
+        while (keys.length > 7) {
           delete store[keys.shift()];
         }
         localStorage.setItem(DAILY_BACKUP_KEY, JSON.stringify(store));
       } catch (e) {}
     }
 
+    let persistWarned = false;
     function persistState() {
       try {
         const payload = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, payload);
-        localStorage.setItem('digital_hub_v27_snapshot', payload);
+        try { localStorage.setItem('digital_hub_v27_snapshot', payload); } catch (e) {}
         saveDailyAutoBackup();
-      } catch (e) {}
+        /* Google Drive auto-backup hook (debounced inside). Suppressed
+           during initial load so merely opening the app is not a "change". */
+        if (typeof noteDataChangedForDrive === 'function') noteDataChangedForDrive();
+        return true;
+      } catch (e) {
+        if (!persistWarned) {
+          persistWarned = true;
+          showToast('Storage full — export a JSON backup now', 'rose');
+        }
+        return false;
+      }
     }
 
     function loadState() {
@@ -1941,6 +2263,9 @@
         if (direct) {
           const parsed = JSON.parse(direct);
           if (parsed && Array.isArray(parsed.clients) && Array.isArray(parsed.packs)) {
+            /* Saved state exists — respect it even if the user deleted
+               every client/pack. Previously an empty ledger fell through
+               to SEED_DATA and deleted records resurrected on reload. */
             state = normalizeState(parsed);
             persistState();
             return;
@@ -1971,7 +2296,9 @@
     /* Navigation & KPI Rendering */
     function switchTab(tabName) {
       ['clients', 'packs', 'history'].forEach(t => {
-        document.getElementById(`tabBtn-${t}`).classList.toggle('active', t === tabName);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        btn.classList.toggle('active', t === tabName);
+        btn.setAttribute('aria-selected', t === tabName ? 'true' : 'false');
         document.getElementById(`panel-${t}`).classList.toggle('active', t === tabName);
       });
     }
@@ -2011,10 +2338,10 @@
         const isDue = c.advanceBalance < 0;
         return `
           <div class="card">
-            <div class="client-top" onclick="openClientProfile('${escapeHtml(c.id)}')">
+            <div class="client-top" role="button" tabindex="0" aria-label="Open profile for ${escapeHtml(c.name)}" onclick="openClientProfile(${jsArg(c.id)})">
               <div class="client-left">
                 <span class="client-name">${escapeHtml(c.name)}</span>
-                <button type="button" class="uid-chip" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)" title="Copy UID" aria-label="Copy UID">
+                <button type="button" class="uid-chip" onclick="copyUid(event, ${jsArg(c.uid)}, this)" title="Copy UID" aria-label="Copy UID">
                   <span>${escapeHtml(c.uid || 'N/A')}</span>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                 </button>
@@ -2023,20 +2350,20 @@
             </div>
             <div class="client-actions">
               <div class="client-actions-left">
-                <button class="btn btn-pill btn-dark-emerald" onclick="openAdvanceModal('${escapeHtml(c.id)}')">
+                <button class="btn btn-pill btn-dark-emerald" onclick="openAdvanceModal(${jsArg(c.id)})">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path></svg>
                   Add Advance
                 </button>
-                <button class="btn btn-pill btn-gold-solid" onclick="openDeliverModal('${escapeHtml(c.id)}')">
+                <button class="btn btn-pill btn-gold-solid" onclick="openDeliverModal(${jsArg(c.id)})">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
                   Deliver Pack
                 </button>
               </div>
               <div class="client-actions-right">
-                <button class="icon-btn emerald" onclick="openClientForm('${escapeHtml(c.id)}')" title="Edit Client" aria-label="Edit Client">
+                <button class="icon-btn emerald" onclick="openClientForm(${jsArg(c.id)})" title="Edit Client" aria-label="Edit Client">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
                 </button>
-                <button class="icon-btn rose" onclick="confirmDeleteClient('${escapeHtml(c.id)}')" title="Delete Client" aria-label="Delete Client">
+                <button class="icon-btn rose" onclick="confirmDeleteClient(${jsArg(c.id)})" title="Delete Client" aria-label="Delete Client">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                 </button>
               </div>
@@ -2099,7 +2426,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div style="display:flex;flex-direction:column;gap:5px;">
               <div style="font-size:17px;font-weight:700;color:#EFDC9E;">${escapeHtml(c.name)}</div>
-              <button type="button" class="uid-chip" style="align-self:flex-start;" onclick="copyUid(event, '${escapeHtml(c.uid)}', this)">
+              <button type="button" class="uid-chip" style="align-self:flex-start;" onclick="copyUid(event, ${jsArg(c.uid)}, this)">
                 <span>UID: ${escapeHtml(c.uid || 'N/A')}</span>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               </button>
@@ -2125,8 +2452,8 @@
         </div>
 
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-pill btn-dark-emerald" style="flex:1;height:38px;" onclick="closeModal('clientProfileModal');openAdvanceModal('${escapeHtml(c.id)}')">Add Advance</button>
-          <button class="btn btn-pill btn-gold-solid" style="flex:1;height:38px;" onclick="closeModal('clientProfileModal');openDeliverModal('${escapeHtml(c.id)}')">Deliver Pack</button>
+          <button class="btn btn-pill btn-dark-emerald" style="flex:1;height:38px;" onclick="closeModal('clientProfileModal');openAdvanceModal(${jsArg(c.id)})">Add Advance</button>
+          <button class="btn btn-pill btn-gold-solid" style="flex:1;height:38px;" onclick="closeModal('clientProfileModal');openDeliverModal(${jsArg(c.id)})">Deliver Pack</button>
         </div>
 
         <div style="font-size:11.5px;font-weight:700;color:#4BD19F;letter-spacing:0.4px;text-transform:uppercase;">
@@ -2151,7 +2478,7 @@
                     <span class="${t.newBalance < 0 ? 'text-rose' : 'text-emerald'}" style="font-weight:700;">${formatEuro(t.newBalance, true)}</span>
                   </div>
                 </div>
-                <button class="btn btn-receipt" style="height:33px;font-size:12px;padding:0 11px;" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">Receipt</button>
+                <button class="btn btn-receipt" style="height:33px;font-size:12px;padding:0 11px;" onclick="openTransactionReceipt(${jsArg(t.id)})">Receipt</button>
               </div>
             `;
           }).join('') : `<div class="empty-state" style="padding:18px;">No activity yet.</div>`}
@@ -2184,7 +2511,7 @@
       const name = document.getElementById('cName').value.trim();
       const uid = document.getElementById('cUid').value.trim();
       const balVal = parseFloat(document.getElementById('cAdvance').value);
-      const balance = isNaN(balVal) ? 0 : Number(balVal.toFixed(2));
+      const balance = Number.isFinite(balVal) ? round2(balVal) : 0;
 
       if (!name) return showToast('Enter client name', 'rose');
 
@@ -2201,7 +2528,7 @@
         showToast('Client updated', 'emerald');
       } else {
         const newClient = {
-          id: 'c_' + Date.now(),
+          id: uniqueId('c_', state.clients),
           name,
           uid,
           phone: '',
@@ -2212,7 +2539,7 @@
 
         if (balance > 0) {
           state.transactions.unshift({
-            id: 'TX-' + Math.floor(100000 + Math.random() * 900000),
+            id: uniqueTxId(),
             date: formatUTC(new Date()),
             clientId: newClient.id,
             clientName: newClient.name,
@@ -2258,15 +2585,15 @@
 
     function submitAdvance() {
       const c = state.clients.find(x => x.id === document.getElementById('advClientId').value);
-      const amt = parseFloat(document.getElementById('advAmount').value);
-      if (!c || !amt || amt <= 0) return showToast('Enter valid deposit amount', 'rose');
+      const amt = round2(parseFloat(document.getElementById('advAmount').value));
+      if (!c || !Number.isFinite(amt) || amt <= 0) return showToast('Enter valid deposit amount', 'rose');
 
       const prev = c.advanceBalance;
-      const next = Number((prev + amt).toFixed(2));
+      const next = round2(prev + amt);
       c.advanceBalance = next;
 
       const tx = {
-        id: 'TX-' + Math.floor(100000 + Math.random() * 900000),
+        id: uniqueTxId(),
         date: formatUTC(new Date()),
         clientId: c.id,
         clientName: c.name,
@@ -2304,7 +2631,7 @@
         const isSel = p.id === selectedId;
         const preview = p.items.slice(0, 3).map(escapeHtml).join(' • ') + (p.items.length > 3 ? ' ...' : '');
         return `
-          <button type="button" class="pack-option-card ${isSel ? 'selected' : ''}" onclick="selectPackForDelivery('${escapeHtml(p.id)}')">
+          <button type="button" class="pack-option-card ${isSel ? 'selected' : ''}" onclick="selectPackForDelivery(${jsArg(p.id)})">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                 <strong style="font-size:16px;color:#EAD993;">${escapeHtml(p.name)}</strong>
@@ -2335,7 +2662,7 @@
       document.getElementById('delSelectedPackCredits').textContent = p.credits || '';
       document.getElementById('delPackContentsList').innerHTML = p.items.map(it => `<li>${escapeHtml(it)}</li>`).join('');
 
-      const next = Number((c.advanceBalance - p.price).toFixed(2));
+      const next = round2(c.advanceBalance - p.price);
       const prevColor = c.advanceBalance < 0 ? '#F3758B' : '#B3EED7';
       const nextColor = next < 0 ? '#F3758B' : '#EBD894';
       const nextLabel = next < 0 ? 'Remaining Due' : 'Remaining Advance';
@@ -2363,11 +2690,11 @@
       if (!c || !p) return showToast('Select client and pack', 'rose');
 
       const prev = c.advanceBalance;
-      const next = Number((prev - p.price).toFixed(2));
+      const next = round2(prev - p.price);
       c.advanceBalance = next;
 
       const tx = {
-        id: 'TX-' + Math.floor(100000 + Math.random() * 900000),
+        id: uniqueTxId(),
         date: formatUTC(new Date()),
         clientId: c.id,
         clientName: c.name,
@@ -2410,14 +2737,14 @@
             ${p.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
           </ul>
           <div class="pack-actions">
-            <button class="btn btn-gold-outline" onclick="openSinglePackPromoPNG('${escapeHtml(p.id)}')">
+            <button class="btn btn-gold-outline" onclick="openSinglePackPromoPNG(${jsArg(p.id)})">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5BC89F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
               Promo
             </button>
-            <button class="icon-btn emerald" onclick="openPackForm('${escapeHtml(p.id)}')" title="Edit Pack" aria-label="Edit Pack">
+            <button class="icon-btn emerald" onclick="openPackForm(${jsArg(p.id)})" title="Edit Pack" aria-label="Edit Pack">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
             </button>
-            <button class="icon-btn rose" onclick="confirmDeletePack('${escapeHtml(p.id)}')" title="Delete Pack" aria-label="Delete Pack">
+            <button class="icon-btn rose" onclick="confirmDeletePack(${jsArg(p.id)})" title="Delete Pack" aria-label="Delete Pack">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
             </button>
           </div>
@@ -2448,11 +2775,11 @@
     function savePack() {
       const id = document.getElementById('editPackId').value;
       const name = document.getElementById('pName').value.trim();
-      const price = parseFloat(document.getElementById('pPrice').value);
+      const price = round2(parseFloat(document.getElementById('pPrice').value));
       const credits = document.getElementById('pCredits').value.trim();
       const items = document.getElementById('pItems').value.split('\n').map(s => s.trim()).filter(Boolean);
 
-      if (!name || isNaN(price) || price <= 0) return showToast('Enter valid pack name & price', 'rose');
+      if (!name || !Number.isFinite(price) || price <= 0) return showToast('Enter valid pack name & price', 'rose');
 
       if (id) {
         const p = state.packs.find(x => x.id === id);
@@ -2464,7 +2791,7 @@
         }
         showToast('Pack updated', 'emerald');
       } else {
-        state.packs.push({ id: 'pack_' + Date.now(), name, price, credits, items });
+        state.packs.push({ id: uniqueId('pack_', state.packs), name, price, credits, items });
         showToast('Pack added', 'emerald');
       }
       persistState();
@@ -2536,11 +2863,11 @@
             <div class="tx-bottom">
               <span class="tx-time">${escapeHtml(toDisplayUTC(t.date))}</span>
               <div class="tx-btns">
-                <button class="btn btn-receipt" onclick="openTransactionReceipt('${escapeHtml(t.id)}')">
+                <button class="btn btn-receipt" onclick="openTransactionReceipt(${jsArg(t.id)})">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F1E7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 17.5v-11"></path></svg>
                   Receipt
                 </button>
-                <button class="icon-btn rose" onclick="confirmUndoTransaction('${escapeHtml(t.id)}')" title="Undo Transaction" aria-label="Undo Transaction">
+                <button class="icon-btn rose" onclick="confirmUndoTransaction(${jsArg(t.id)})" title="Undo Transaction" aria-label="Undo Transaction">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
                 </button>
               </div>
@@ -2558,14 +2885,21 @@
         : `Undo Advance Deposit (${formatEuro(tx.amount, false)}) for ${tx.clientName}? This subtracts ${formatEuro(tx.amount, false)} from their balance.`;
 
       openConfirm('Undo Transaction', desc, () => {
+        const delta = tx.type === 'DELIVERY'
+          ? round2(tx.packPrice)
+          : -round2(tx.amount);
         const c = state.clients.find(x => x.id === tx.clientId);
-        if (c) {
-          if (tx.type === 'DELIVERY') {
-            c.advanceBalance = Number((c.advanceBalance + (Number(tx.packPrice) || 0)).toFixed(2));
-          } else {
-            c.advanceBalance = Number((c.advanceBalance - (Number(tx.amount) || 0)).toFixed(2));
+        if (c) c.advanceBalance = round2(c.advanceBalance + delta);
+        /* Transactions are newest-first: entries before this one are
+           later in time, so shift their prev/new balances by the same
+           delta to keep the balance chain consistent. */
+        const idx = state.transactions.findIndex(x => x.id === txId);
+        state.transactions.forEach((x, i) => {
+          if (i < idx && x.clientId === tx.clientId) {
+            x.prevBalance = round2(x.prevBalance + delta);
+            x.newBalance = round2(x.newBalance + delta);
           }
-        }
+        });
         state.transactions = state.transactions.filter(x => x.id !== txId);
         persistState();
         renderAll();
@@ -2582,6 +2916,46 @@
       ctx.arcTo(x, y + h, x, y, r);
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
+    }
+
+
+    /* Premium canvas backdrop shared by receipt / promo / catalog PNGs:
+       AMOLED base, soft gold+emerald glow, glass-gradient card,
+       metallic gold border with a fine inner hairline. */
+    function paintPremiumBackdrop(ctx, W, H) {
+      const base = ctx.createLinearGradient(0, 0, 0, H);
+      base.addColorStop(0, '#07080C'); base.addColorStop(0.55, '#000000'); base.addColorStop(1, '#040605');
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, W, H);
+      let glow = ctx.createRadialGradient(W * 0.5, -H * 0.08, 60, W * 0.5, -H * 0.08, W * 0.95);
+      glow.addColorStop(0, 'rgba(217,180,74,0.20)'); glow.addColorStop(1, 'rgba(217,180,74,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+      glow = ctx.createRadialGradient(W * 1.05, H * 0.12, 40, W * 1.05, H * 0.12, W * 0.7);
+      glow.addColorStop(0, 'rgba(16,185,129,0.13)'); glow.addColorStop(1, 'rgba(16,185,129,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 36);
+      const card = ctx.createLinearGradient(0, 42, W, H - 42);
+      card.addColorStop(0, '#11141D'); card.addColorStop(0.55, '#08090D'); card.addColorStop(1, '#0A0F0C');
+      ctx.fillStyle = card;
+      ctx.fill();
+      const edge = ctx.createLinearGradient(42, 42, W - 42, H - 42);
+      edge.addColorStop(0, '#F0D98C'); edge.addColorStop(0.5, '#C9AD6E'); edge.addColorStop(1, '#8A6D2F');
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = edge;
+      ctx.stroke();
+      drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 28);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(240,217,140,0.16)';
+      ctx.stroke();
+      /* Gold accent rule under the header zone */
+      const rule = ctx.createLinearGradient(86, 0, W - 86, 0);
+      rule.addColorStop(0, 'rgba(217,180,74,0)'); rule.addColorStop(0.5, 'rgba(217,180,74,0.55)');
+      rule.addColorStop(1, 'rgba(16,185,129,0)');
+      ctx.fillStyle = rule;
+      ctx.fillRect(86, 196, W - 172, 2);
     }
 
     function openTransactionReceipt(txId) {
@@ -2602,17 +2976,7 @@
       const SANS = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
 
-      // Pure AMOLED Outer
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, W, H);
-
-      // Obsidian Card with Metallic Gold Border
-      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 34);
-      ctx.fillStyle = '#08090D';
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#C9AD6E';
-      ctx.stroke();
+      paintPremiumBackdrop(ctx, W, H);
 
       // Header: DIGITAL HUB + Official Subtitle + Right TX Pill
       ctx.fillStyle = '#F2E5B0';
@@ -2641,8 +3005,8 @@
       ctx.fillText(tx.id, pillX + pillW / 2, pillY + 40);
       ctx.textAlign = 'left';
 
-      // Divider
-      ctx.strokeStyle = '#192925';
+      // Divider (softened; premium accent rule sits just above)
+      ctx.strokeStyle = 'rgba(25,41,37,0.55)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(86, 206);
@@ -2663,7 +3027,7 @@
 
       ctx.fillStyle = '#F2E7B5';
       ctx.font = `800 38px ${SANS}`;
-      ctx.fillText(tx.clientName, 120, 334);
+      ctx.fillText(fitText(ctx, tx.clientName, W - 240), 120, 334);
 
       ctx.fillStyle = '#6EC6A5';
       ctx.font = `600 23px ${MONO}`;
@@ -2681,7 +3045,7 @@
 
         ctx.fillStyle = '#EFE7B9';
         ctx.font = `800 34px ${SANS}`;
-        ctx.fillText(tx.packName, 120, y + 56);
+        ctx.fillText(fitText(ctx, tx.packName, W - 240), 120, y + 56);
 
         ctx.fillStyle = '#65C6A0';
         ctx.font = `700 24px ${SANS}`;
@@ -2694,7 +3058,7 @@
           ctx.beginPath();
           ctx.arc(132, iy - 7, 4.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillText(item, 150, iy);
+          ctx.fillText(fitText(ctx, item, W - 270), 150, iy);
           iy += 48;
         }
         y += packBoxH + 34;
@@ -2754,7 +3118,7 @@
       ctx.textAlign = 'left';
 
       currentPNGDataUrl = canvas.toDataURL('image/png');
-      currentPNGFileName = `${tx.id}_${tx.clientName.replace(/\s+/g, '_')}.png`;
+      currentPNGFileName = safeFileName(`${tx.id}_${tx.clientName}`) + '.png';
       document.getElementById('receiptModalTitle').textContent = isDel ? `${tx.packName} Delivery Receipt` : 'Advance Deposit Receipt';
       document.getElementById('receiptModalSub').textContent = `${tx.clientName} (${tx.id}) • 1080px HD PNG`;
       document.getElementById('pngPreviewImg').src = currentPNGDataUrl;
@@ -2777,15 +3141,7 @@
       const SANS = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
 
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, W, H);
-
-      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 34);
-      ctx.fillStyle = '#08090D';
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#C9AD6E';
-      ctx.stroke();
+      paintPremiumBackdrop(ctx, W, H);
 
       ctx.fillStyle = '#EEE8BF';
       ctx.font = `800 42px ${SANS}`;
@@ -2797,7 +3153,7 @@
 
       ctx.fillStyle = '#F0E7BC';
       ctx.font = `800 48px ${SANS}`;
-      ctx.fillText(p.name, 86, 224);
+      ctx.fillText(fitText(ctx, p.name, W - 430), 86, 224);
 
       ctx.fillStyle = '#58CAA0';
       ctx.font = `700 25px ${SANS}`;
@@ -2833,7 +3189,7 @@
       ctx.font = `600 26px ${SANS}`;
       for (const item of p.items) {
         ctx.fillStyle = '#42D3A5';
-        ctx.fillText(`✦  ${item}`, 124, iy);
+        ctx.fillText(fitText(ctx, `✦  ${item}`, W - 248), 124, iy);
         iy += 56;
       }
 
@@ -2844,7 +3200,7 @@
       ctx.textAlign = 'left';
 
       currentPNGDataUrl = canvas.toDataURL('image/png');
-      currentPNGFileName = `DigitalHub_${p.name.replace(/\s+/g, '_')}.png`;
+      currentPNGFileName = safeFileName(`DigitalHub_${p.name}`) + '.png';
       document.getElementById('receiptModalTitle').textContent = `${p.name} Promo Card`;
       document.getElementById('receiptModalSub').textContent = `${formatEuro(p.price, false)} • ${p.credits}`;
       document.getElementById('pngPreviewImg').src = currentPNGDataUrl;
@@ -2866,15 +3222,7 @@
       const SANS = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
 
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, W, totalH);
-
-      drawRoundedRect(ctx, 42, 42, W - 84, totalH - 84, 34);
-      ctx.fillStyle = '#08090D';
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#C9AD6E';
-      ctx.stroke();
+      paintPremiumBackdrop(ctx, W, totalH);
 
       ctx.fillStyle = '#F2E5B1';
       ctx.font = `800 44px ${SANS}`;
@@ -2896,7 +3244,7 @@
 
         ctx.fillStyle = '#F2E9B8';
         ctx.font = `800 34px ${SANS}`;
-        ctx.fillText(p.name, 120, y + 54);
+        ctx.fillText(fitText(ctx, p.name, W - 430), 120, y + 54);
 
         ctx.fillStyle = '#58CAA0';
         ctx.font = `700 22px ${SANS}`;
@@ -2927,7 +3275,7 @@
           ctx.beginPath();
           ctx.arc(132, iy - 7, 4, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillText(item, 150, iy);
+          ctx.fillText(fitText(ctx, item, W - 270), 150, iy);
           iy += 42;
         }
         y += cardH + 24;
@@ -2957,7 +3305,9 @@
           await navigator.share({ files: [file], title: 'Digital Hub' });
           return;
         }
-      } catch (e) {}
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; /* user cancelled */
+      }
       downloadGeneratedPNG();
     }
 
@@ -2972,22 +3322,596 @@
       showToast('PNG saved', 'emerald');
     }
 
-    /* Cloud Backup & Zero-Uninstall Update */
-    function openBackupModal() {
-      const hasOverride = !!localStorage.getItem('digital_hub_custom_html_override');
-      document.getElementById('clearOverrideBtn').style.display = hasOverride ? 'inline-flex' : 'none';
-      openModal('backupModal');
+    /* ============================================================
+       Cloud Backup (Google Drive) & Zero-Uninstall Update
+
+       Drive backup design:
+       - Google Identity Services token client (no client secret, ever).
+       - Scope drive.appdata only: the backup lives in the hidden,
+         per-app appDataFolder. It is NOT a visible/shared Drive file
+         and no other Drive files are accessible to this app.
+       - Access token is kept in memory only (never localStorage).
+       - One file, digital_hub_backup.json: created if absent,
+         PATCH-updated if present.
+       ============================================================ */
+
+    /* Optional: paste the OAuth Web Client ID here to hard-code it.
+       If filled, it takes precedence over the Backup-modal field.
+       A Client ID is a public identifier, not a secret. */
+    const GOOGLE_CLIENT_ID = '556121937154-ilf6c7uvfurck8o37v5m56dq4nibj7i1.apps.googleusercontent.com';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+    const DRIVE_BACKUP_FILE_NAME = 'digital_hub_backup.json';
+    const DRIVE_MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+    const DRIVE_KEYS = {
+      clientId: 'digital_hub_google_client_id',
+      auto: 'digital_hub_drive_auto_backup',
+      connected: 'digital_hub_drive_connected',
+      lastBackup: 'digital_hub_drive_last_backup',
+      lastChange: 'digital_hub_drive_last_change'
+    };
+
+    let driveAccessToken = null;      /* memory only */
+    let driveTokenExpiresAt = 0;
+    let driveTokenClient = null;
+    let driveTokenClientId = '';
+    let driveTokenPending = null;     /* {resolve, reject, timer} */
+    let driveBusy = false;
+    let driveAutoTimer = null;
+    let driveSuppressAuto = true;     /* until init finishes loading */
+    let driveStatusText = '';
+
+    function driveStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function driveStorageSet(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+    }
+    function driveStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
     }
 
-    function exportBackupJSON() {
-      const payload = {
+    function getGoogleClientId() {
+      if (GOOGLE_CLIENT_ID.trim()) return GOOGLE_CLIENT_ID.trim();
+      return String(driveStorageGet(DRIVE_KEYS.clientId) || '').trim();
+    }
+
+    function isDriveAutoEnabled() {
+      /* Default ON once connected (Maruf asked for auto-backup);
+         the toggle can turn it off. */
+      return driveStorageGet(DRIVE_KEYS.auto) !== '0';
+    }
+    function wasDriveConnected() {
+      return driveStorageGet(DRIVE_KEYS.connected) === '1';
+    }
+    function hasValidDriveToken() {
+      return !!driveAccessToken && Date.now() < driveTokenExpiresAt - 30000;
+    }
+    function isLikelyWebView() {
+      const ua = String(navigator.userAgent || '');
+      return /;\s*wv\)/i.test(ua) || typeof window.AndroidBridge !== 'undefined';
+    }
+
+    function setDriveStatus(text) {
+      driveStatusText = text;
+      const el = document.getElementById('driveStatus');
+      if (el) el.textContent = text;
+    }
+
+    function renderDriveUI() {
+      const input = document.getElementById('googleClientIdInput');
+      if (input) {
+        if (GOOGLE_CLIENT_ID.trim()) {
+          input.value = GOOGLE_CLIENT_ID.trim();
+          input.disabled = true;
+          input.title = 'Client ID is set in code';
+        } else if (document.activeElement !== input) {
+          input.value = getGoogleClientId();
+        }
+      }
+      const toggle = document.getElementById('driveAutoToggle');
+      if (toggle) toggle.checked = isDriveAutoEnabled();
+
+      const warn = document.getElementById('driveWebViewWarning');
+      if (warn) warn.style.display = isLikelyWebView() ? 'block' : 'none';
+
+      const last = Number(driveStorageGet(DRIVE_KEYS.lastBackup) || 0);
+      const lastEl = document.getElementById('driveLastBackup');
+      if (lastEl) {
+        lastEl.textContent = last
+          ? `Last Drive backup: ${formatUTC(new Date(last))}`
+          : 'Last Drive backup: never';
+      }
+
+      const connectBtn = document.getElementById('driveConnectBtn');
+      if (connectBtn) {
+        connectBtn.textContent = hasValidDriveToken()
+          ? 'Connected ✓'
+          : (wasDriveConnected() ? 'Reconnect Google Drive' : 'Connect Google Drive');
+        connectBtn.disabled = driveBusy;
+      }
+      const backupBtn = document.getElementById('driveBackupBtn');
+      if (backupBtn) backupBtn.disabled = driveBusy;
+      const restoreBtn = document.getElementById('driveRestoreBtn');
+      if (restoreBtn) restoreBtn.disabled = driveBusy;
+      const disconnectBtn = document.getElementById('driveDisconnectBtn');
+      if (disconnectBtn) {
+        disconnectBtn.disabled = driveBusy || (!hasValidDriveToken() && !wasDriveConnected());
+      }
+
+      if (!driveStatusText) {
+        if (!getGoogleClientId()) {
+          setDriveStatus('Add your Google Client ID above, then tap Connect Google Drive.');
+        } else if (hasValidDriveToken()) {
+          setDriveStatus(isDriveAutoEnabled()
+            ? 'Connected. Auto-backup is on.'
+            : 'Connected. Auto-backup is off — use Backup Now.');
+        } else if (wasDriveConnected()) {
+          setDriveStatus('Drive was connected before. Tap Backup Now to reconnect if needed.');
+        } else {
+          setDriveStatus('Not connected');
+        }
+      }
+    }
+
+    function saveGoogleClientId(value) {
+      const id = String(value || '').trim();
+      driveStorageSet(DRIVE_KEYS.clientId, id);
+      if (id !== driveTokenClientId) {
+        /* Client changed: old token/client are no longer valid here. */
+        driveAccessToken = null;
+        driveTokenExpiresAt = 0;
+        driveTokenClient = null;
+        driveTokenClientId = '';
+      }
+      driveStatusText = '';
+      renderDriveUI();
+    }
+
+    function saveDriveAutoToggle(checked) {
+      driveStorageSet(DRIVE_KEYS.auto, checked ? '1' : '0');
+      driveStatusText = '';
+      renderDriveUI();
+      if (checked) scheduleDriveAutoBackup(1000);
+      showToast(checked ? 'Drive auto-backup on' : 'Drive auto-backup off', 'emerald');
+    }
+
+    /* ---- Google Identity Services loading + token handling ---- */
+
+    function loadGis() {
+      return new Promise((resolve, reject) => {
+        if (window.google?.accounts?.oauth2) return resolve();
+        const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+        const script = existing || document.createElement('script');
+        let settled = false;
+        const done = (fn, arg) => { if (!settled) { settled = true; fn(arg); } };
+        script.addEventListener('load', () => {
+          if (window.google?.accounts?.oauth2) done(resolve);
+          else done(reject, new Error('Google sign-in library failed to load'));
+        });
+        script.addEventListener('error', () =>
+          done(reject, new Error('Could not load Google sign-in (offline?)')));
+        if (!existing) {
+          script.src = 'https://accounts.google.com/gsi/client';
+          script.async = true;
+          script.defer = true;
+          document.head.appendChild(script);
+        }
+        setTimeout(() => {
+          if (window.google?.accounts?.oauth2) done(resolve);
+          else done(reject, new Error('Google sign-in library timed out (offline?)'));
+        }, 15000);
+      });
+    }
+
+    function driveAuthErrorMessage(err) {
+      const type = String(err?.type || err?.error || err?.message || err || '');
+      if (/popup_failed_to_open/i.test(type)) {
+        return 'Google sign-in popup was blocked. Allow popups, or open the site in Chrome.';
+      }
+      if (/popup_closed/i.test(type)) return 'Google sign-in was closed before finishing.';
+      if (/access_denied|user_cancel/i.test(type)) return 'Google Drive access was denied.';
+      if (/interaction_required|login_required|consent_required/i.test(type)) {
+        return 'Google needs you to sign in again — tap Backup Now to reconnect.';
+      }
+      if (/disallowed_useragent|webview/i.test(type)) {
+        return 'Google sign-in is blocked inside the app WebView. Use Share Backup, or open the site in Chrome (import your backup there first).';
+      }
+      if (/origin|client_id|invalid_client/i.test(type)) {
+        return 'Google rejected the Client ID / site origin. Check the setup guide (Authorized JavaScript origin must be https://deanosmith555-beep.github.io).';
+      }
+      return type ? `Google sign-in failed: ${type}` : 'Google sign-in failed.';
+    }
+
+    async function requestDriveToken(interactive) {
+      if (hasValidDriveToken()) return driveAccessToken;
+      const clientId = getGoogleClientId();
+      if (!clientId) throw new Error('Add your Google Client ID in Backup first.');
+      if (!/\.apps\.googleusercontent\.com$/i.test(clientId)) {
+        throw new Error('That does not look like a Google Client ID (should end with .apps.googleusercontent.com).');
+      }
+      if (navigator.onLine === false) throw new Error('You are offline. Connect to the internet and try again.');
+      await loadGis();
+
+      if (!driveTokenClient || driveTokenClientId !== clientId) {
+        driveTokenClientId = clientId;
+        driveTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: (resp) => {
+            const pending = driveTokenPending;
+            driveTokenPending = null;
+            if (!pending) return;
+            clearTimeout(pending.timer);
+            if (resp && resp.access_token) {
+              driveAccessToken = resp.access_token;
+              driveTokenExpiresAt = Date.now() + (Number(resp.expires_in) || 3600) * 1000;
+              driveStorageSet(DRIVE_KEYS.connected, '1');
+              pending.resolve(driveAccessToken);
+            } else {
+              pending.reject(new Error(driveAuthErrorMessage(resp)));
+            }
+          },
+          error_callback: (err) => {
+            const pending = driveTokenPending;
+            driveTokenPending = null;
+            if (!pending) return;
+            clearTimeout(pending.timer);
+            pending.reject(new Error(driveAuthErrorMessage(err)));
+          }
+        });
+      }
+
+      return new Promise((resolve, reject) => {
+        if (driveTokenPending) {
+          /* Join the in-flight request instead of opening a second popup. */
+          const prev = driveTokenPending;
+          driveTokenPending = {
+            timer: prev.timer,
+            resolve: (t) => { prev.resolve(t); resolve(t); },
+            reject: (e) => { prev.reject(e); reject(e); }
+          };
+          return;
+        }
+        const timer = setTimeout(() => {
+          driveTokenPending = null;
+          reject(new Error(interactive
+            ? 'Google sign-in timed out. Tap Connect and try again.'
+            : 'Silent Google sign-in timed out — tap Backup Now to reconnect.'));
+        }, interactive ? 120000 : 15000);
+        driveTokenPending = { resolve, reject, timer };
+        try {
+          /* Interactive: '' shows account/consent only if needed.
+             Silent: 'none' never shows UI; failure is handled quietly. */
+          driveTokenClient.requestAccessToken({ prompt: interactive ? '' : 'none' });
+        } catch (e) {
+          clearTimeout(timer);
+          driveTokenPending = null;
+          reject(new Error(driveAuthErrorMessage(e)));
+        }
+      });
+    }
+
+    /* ---- Drive REST API v3 (appDataFolder only) ---- */
+
+    function driveSearchUrl() {
+      const q = `name = '${DRIVE_BACKUP_FILE_NAME}' and trashed = false`;
+      const params = new URLSearchParams({
+        spaces: 'appDataFolder',
+        q,
+        fields: 'files(id,name,size,modifiedTime)',
+        orderBy: 'modifiedTime desc',
+        pageSize: '10'
+      });
+      return `https://www.googleapis.com/drive/v3/files?${params.toString()}`;
+    }
+
+    function buildDriveMultipartBody(metadata, content, boundary) {
+      return [
+        `--${boundary}`,
+        'Content-Type: application/json; charset=UTF-8',
+        '',
+        JSON.stringify(metadata),
+        `--${boundary}`,
+        'Content-Type: application/json; charset=UTF-8',
+        '',
+        content,
+        `--${boundary}--`,
+        ''
+      ].join('\r\n');
+    }
+
+    async function driveFetch(url, options, token) {
+      let res;
+      try {
+        res = await fetch(url, {
+          ...options,
+          headers: { ...(options?.headers || {}), Authorization: `Bearer ${token}` }
+        });
+      } catch (e) {
+        throw new Error('Network error talking to Google Drive. Check your connection.');
+      }
+      if (res.status === 401) {
+        driveAccessToken = null;
+        driveTokenExpiresAt = 0;
+        throw new Error('Google session expired — tap Backup Now to reconnect.');
+      }
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const body = await res.json();
+          detail = body?.error?.message || '';
+        } catch (e) {}
+        throw new Error(`Google Drive error (${res.status})${detail ? `: ${detail}` : ''}`);
+      }
+      return res;
+    }
+
+    async function findDriveBackupFile(token) {
+      const res = await driveFetch(driveSearchUrl(), { method: 'GET' }, token);
+      const data = await res.json();
+      const files = Array.isArray(data?.files) ? data.files : [];
+      return files[0] || null;
+    }
+
+    async function uploadDriveBackup(token, content) {
+      const existing = await findDriveBackupFile(token);
+      const boundary = `digital_hub_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+      const metadata = existing
+        ? { name: DRIVE_BACKUP_FILE_NAME, mimeType: 'application/json' }
+        : { name: DRIVE_BACKUP_FILE_NAME, mimeType: 'application/json', parents: ['appDataFolder'] };
+      const url = existing
+        ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existing.id)}?uploadType=multipart&fields=id,name,size,modifiedTime`
+        : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size,modifiedTime';
+      const res = await driveFetch(url, {
+        method: existing ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+        body: buildDriveMultipartBody(metadata, content, boundary)
+      }, token);
+      return res.json();
+    }
+
+    async function downloadDriveBackup(token, file) {
+      if (Number(file?.size) > DRIVE_MAX_BACKUP_BYTES) {
+        throw new Error('Drive backup file is too large (max 5 MB).');
+      }
+      const res = await driveFetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`,
+        { method: 'GET' }, token);
+      const text = await res.text();
+      if (text.length > DRIVE_MAX_BACKUP_BYTES) {
+        throw new Error('Drive backup file is too large (max 5 MB).');
+      }
+      return text;
+    }
+
+    /* ---- Backup payload / import-restore shared flow ---- */
+
+    function buildBackupPayload() {
+      return {
         clients: state.clients,
         packs: state.packs,
         transactions: state.transactions,
         exportedAt: formatUTC(new Date()),
         version: APP_VERSION
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    }
+
+    function parseAndValidateBackup(text, sourceLabel) {
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (e) {
+        throw new Error(`${sourceLabel} is not valid JSON.`);
+      }
+      if (!parsed || !Array.isArray(parsed.clients) || !Array.isArray(parsed.packs) ||
+          (parsed.transactions !== undefined && !Array.isArray(parsed.transactions))) {
+        throw new Error(`${sourceLabel} is not a valid Digital Hub backup.`);
+      }
+      return normalizeState(parsed);
+    }
+
+    function confirmApplyBackup(incoming, title, onApplied) {
+      openConfirm(
+        title,
+        `Replace current data (${state.clients.length} clients, ${state.transactions.length} transactions) ` +
+        `with this backup (${incoming.clients.length} clients, ${incoming.transactions.length} transactions)? ` +
+        'Export a backup first if you are unsure.',
+        () => {
+          state = incoming;
+          persistState();
+          renderAll();
+          closeModal('backupModal');
+          if (typeof onApplied === 'function') onApplied();
+        }
+      );
+    }
+
+    /* ---- Drive actions (UI) ---- */
+
+    async function connectGoogleDrive() {
+      if (driveBusy) return;
+      driveBusy = true;
+      setDriveStatus('Connecting to Google Drive…');
+      renderDriveUI();
+      try {
+        await requestDriveToken(true);
+        setDriveStatus(isDriveAutoEnabled()
+          ? 'Connected. Auto-backup is on.'
+          : 'Connected. Auto-backup is off — use Backup Now.');
+        showToast('Google Drive connected', 'emerald');
+        driveBusy = false;
+        renderDriveUI();
+        if (isDriveAutoEnabled()) scheduleDriveAutoBackup(500);
+      } catch (e) {
+        const msg = e?.message || 'Google Drive connection failed.';
+        setDriveStatus(isLikelyWebView()
+          ? `${msg} (Tip: Google sign-in is often blocked in app WebViews — Share Backup always works.)`
+          : msg);
+        showToast('Drive connect failed', 'rose');
+      } finally {
+        driveBusy = false;
+        renderDriveUI();
+      }
+    }
+
+    async function backupToDrive(options = {}) {
+      const interactive = !!options.interactive;
+      if (driveBusy) return false;
+      if (!getGoogleClientId()) {
+        if (interactive) {
+          setDriveStatus('Add your Google Client ID above, then tap Connect Google Drive.');
+          showToast('Add Google Client ID first', 'rose');
+        }
+        return false;
+      }
+      if (navigator.onLine === false) {
+        setDriveStatus('Offline — Drive backup will retry after the next change when you are back online.');
+        if (interactive) showToast('Offline — cannot backup to Drive', 'rose');
+        return false;
+      }
+      driveBusy = true;
+      if (interactive) setDriveStatus('Backing up to Google Drive…');
+      renderDriveUI();
+      try {
+        const token = await requestDriveToken(interactive);
+        const content = JSON.stringify(buildBackupPayload(), null, 2);
+        await uploadDriveBackup(token, content);
+        const now = Date.now();
+        driveStorageSet(DRIVE_KEYS.lastBackup, String(now));
+        if (Number(driveStorageGet(DRIVE_KEYS.lastChange) || 0) <= now) {
+          driveStorageSet(DRIVE_KEYS.lastChange, String(now));
+        }
+        setDriveStatus(isDriveAutoEnabled()
+          ? 'Connected. Auto-backup is on. Last backup succeeded.'
+          : 'Connected. Last backup succeeded.');
+        if (interactive) showToast('Backed up to Google Drive', 'emerald');
+        return true;
+      } catch (e) {
+        const msg = e?.message || 'Drive backup failed.';
+        setDriveStatus(interactive || wasDriveConnected()
+          ? msg
+          : 'Drive auto-backup needs reconnect — tap Backup Now.');
+        if (interactive) showToast('Drive backup failed', 'rose');
+        return false;
+      } finally {
+        driveBusy = false;
+        renderDriveUI();
+      }
+    }
+
+    function backupToDriveNow() {
+      return backupToDrive({ interactive: true });
+    }
+
+    async function restoreFromDrive() {
+      if (driveBusy) return;
+      if (!getGoogleClientId()) {
+        setDriveStatus('Add your Google Client ID above, then tap Connect Google Drive.');
+        showToast('Add Google Client ID first', 'rose');
+        return;
+      }
+      driveBusy = true;
+      setDriveStatus('Looking for your Drive backup…');
+      renderDriveUI();
+      try {
+        const token = await requestDriveToken(true);
+        const file = await findDriveBackupFile(token);
+        if (!file) {
+          setDriveStatus('No Drive backup found yet. Tap Backup Now to create the first one.');
+          showToast('No Drive backup found', 'rose');
+          return;
+        }
+        const text = await downloadDriveBackup(token, file);
+        const incoming = parseAndValidateBackup(text, 'Drive backup');
+        setDriveStatus('Drive backup found. Confirm to restore it.');
+        /* Applying the restore is not a new local change to re-upload:
+           local data will equal the Drive copy. */
+        confirmApplyBackup(incoming, 'Restore from Drive', () => {
+          const stamp = Date.parse(file.modifiedTime || '') || Date.now();
+          driveStorageSet(DRIVE_KEYS.lastBackup, String(stamp));
+          driveStorageSet(DRIVE_KEYS.lastChange, String(stamp));
+          clearTimeout(driveAutoTimer);
+          setDriveStatus('Restored from Google Drive.');
+          showToast('Restored from Google Drive', 'emerald');
+          renderDriveUI();
+        });
+      } catch (e) {
+        setDriveStatus(e?.message || 'Drive restore failed.');
+        showToast('Drive restore failed', 'rose');
+      } finally {
+        driveBusy = false;
+        renderDriveUI();
+      }
+    }
+
+    async function disconnectGoogleDrive() {
+      const token = driveAccessToken;
+      driveAccessToken = null;
+      driveTokenExpiresAt = 0;
+      driveStorageSet(DRIVE_KEYS.connected, '0');
+      clearTimeout(driveAutoTimer);
+      setDriveStatus('Disconnected from Google Drive. Your Drive backup file is kept.');
+      showToast('Google Drive disconnected', 'gold');
+      renderDriveUI();
+      if (token) {
+        try {
+          await loadGis();
+          google.accounts.oauth2.revoke(token, () => {});
+        } catch (e) { /* token already dropped locally */ }
+      }
+    }
+
+    /* ---- Auto-backup scheduling ---- */
+
+    function noteDataChangedForDrive() {
+      if (driveSuppressAuto) return;
+      driveStorageSet(DRIVE_KEYS.lastChange, String(Date.now()));
+      scheduleDriveAutoBackup(10000);
+    }
+
+    function scheduleDriveAutoBackup(delayMs = 10000) {
+      if (driveSuppressAuto) return;
+      if (!isDriveAutoEnabled() || !wasDriveConnected() || !getGoogleClientId()) return;
+      clearTimeout(driveAutoTimer);
+      driveAutoTimer = setTimeout(() => {
+        /* Silent only: never pop a sign-in from a background change. */
+        backupToDrive({ interactive: false });
+      }, delayMs);
+    }
+
+    function driveInitOnOpen() {
+      driveSuppressAuto = false;
+      renderDriveUI();
+      const lastChange = Number(driveStorageGet(DRIVE_KEYS.lastChange) || 0);
+      const lastBackup = Number(driveStorageGet(DRIVE_KEYS.lastBackup) || 0);
+      if (isDriveAutoEnabled() && wasDriveConnected() && getGoogleClientId() &&
+          lastChange > lastBackup) {
+        /* Data is newer than the last Drive backup: try silently.
+           If Google needs interaction, status tells Maruf to tap
+           Backup Now — no popup is forced on open. */
+        scheduleDriveAutoBackup(1500);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && driveAutoTimer &&
+            hasValidDriveToken() && isDriveAutoEnabled()) {
+          clearTimeout(driveAutoTimer);
+          backupToDrive({ interactive: false });
+        }
+      });
+    }
+
+    /* ---- Backup modal / local export-import-share ---- */
+
+    function openBackupModal() {
+      const hasOverride = !!localStorage.getItem('digital_hub_custom_html_override');
+      document.getElementById('clearOverrideBtn').style.display = hasOverride ? 'inline-flex' : 'none';
+      driveStatusText = '';
+      renderDriveUI();
+      openModal('backupModal');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2999,27 +3923,43 @@
       showToast('Backup JSON exported', 'emerald');
     }
 
+    async function shareBackupJSON() {
+      const fileName = `digital_hub_backup_${Date.now()}.json`;
+      const content = JSON.stringify(buildBackupPayload(), null, 2);
+      try {
+        const file = new File([content], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Digital Hub Backup' });
+          showToast('Backup shared', 'emerald');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; /* user cancelled */
+      }
+      /* Universal fallback (also the WebView-safe path): download,
+         then Maruf can upload it to Drive/Telegram/Gmail manually. */
+      exportBackupJSON();
+    }
+
     function importBackupJSON(event) {
       const file = event.target.files[0];
+      event.target.value = '';
       if (!file) return;
+      if (file.size > DRIVE_MAX_BACKUP_BYTES) return showToast('Backup file too large (max 5 MB)', 'rose');
       const reader = new FileReader();
+      reader.onerror = () => showToast('Failed to read JSON file', 'rose');
       reader.onload = (e) => {
+        let incoming;
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.clients) || !Array.isArray(parsed.packs)) {
-            return showToast('Invalid backup JSON file', 'rose');
-          }
-          state = normalizeState(parsed);
-          persistState();
-          renderAll();
-          closeModal('backupModal');
-          showToast('Backup imported successfully', 'emerald');
+          incoming = parseAndValidateBackup(e.target.result, 'Backup file');
         } catch (err) {
-          showToast('Failed to read JSON file', 'rose');
+          return showToast(err?.message || 'Invalid backup JSON file', 'rose');
         }
+        confirmApplyBackup(incoming, 'Import Backup', () => {
+          showToast('Backup imported successfully', 'emerald');
+        });
       };
       reader.readAsText(file);
-      event.target.value = '';
     }
 
     async function updateAppInPlace() {
@@ -3079,40 +4019,36 @@
       setTimeout(() => window.location.reload(), 400);
     }
 
-    /* Network-First Service Worker (For Hosted GitHub Pages Auto-Updates) */
-    function registerNetworkFirstSW() {
-      if (!('serviceWorker' in navigator)) return;
-      if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') return;
-      try {
-        const swCode = `
-          self.addEventListener('install', () => self.skipWaiting());
-          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-          self.addEventListener('fetch', (e) => {
-            if (e.request.method !== 'GET') return;
-            e.respondWith(
-              fetch(e.request, { cache: 'no-store' })
-                .then(res => {
-                  const copy = res.clone();
-                  caches.open('digital-hub-runtime').then(c => c.put(e.request, copy)).catch(() => {});
-                  return res;
-                })
-                .catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        const url = URL.createObjectURL(blob);
-        navigator.serviceWorker.register(url).catch(() => {});
-      } catch (e) {}
-    }
+    /* NOTE: the previous network-first service worker was registered from
+       a blob: URL, which browsers reject, so it never installed. It was
+       removed rather than kept as dead code. For real offline support,
+       ship a separate same-origin sw.js and register it here — that is a
+       deployment decision (see REVIEW.md). */
 
     /* Modal Helpers */
+    let lastFocusedEl = null;
     function openModal(id) {
-      document.getElementById(id).classList.add('open');
+      const el = document.getElementById(id);
+      lastFocusedEl = document.activeElement;
+      el.classList.add('open');
+      const focusable = el.querySelector('input:not([type="hidden"]), textarea, button');
+      if (focusable) setTimeout(() => focusable.focus(), 30);
     }
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
+      if (lastFocusedEl && document.contains(lastFocusedEl)) lastFocusedEl.focus();
     }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const open = [...document.querySelectorAll('.modal-backdrop.open')];
+        if (open.length) closeModal(open[open.length - 1].id);
+      }
+      if ((e.key === 'Enter' || e.key === ' ') &&
+          e.target.classList && e.target.classList.contains('client-top')) {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
     function openConfirm(title, message, onConfirm) {
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMessage').textContent = message;
@@ -3125,6 +4061,8 @@
     }
 
     document.querySelectorAll('.modal-backdrop').forEach(el => {
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
       el.addEventListener('click', (e) => {
         if (e.target === el) el.classList.remove('open');
       });
@@ -3136,11 +4074,11 @@
       window.__DH_INIT_DONE__ = true;
       loadState();
       renderAll();
-      registerNetworkFirstSW();
+      driveInitOnOpen();
       setTimeout(() => {
         const sp = document.getElementById('splashScreen');
         if (sp) sp.classList.add('hide');
-      }, 3000);
+      }, 1200);
     }
 
     if (document.readyState === 'loading') {
