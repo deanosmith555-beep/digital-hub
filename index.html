@@ -1629,7 +1629,20 @@
     .modal-card { max-height: calc(100dvh - 20px); }
     .modal-head, .modal-foot { flex: none; position: relative; z-index: 2; background: #0B0D12; }
     .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-    .profile-details { flex: none; position: relative; z-index: 2; background: #0B0D12; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .profile-details { flex: none; position: relative; z-index: 2; background: #0B0D12; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    /* Balanced density: moderate font/icons, comfortable gaps (Maruf feedback) */
+    html, body { font-size: 13px; line-height: 1.4; }
+    .kpi-grid { gap: 8px; padding: 9px 12px 8px; }
+    .kpi-card { padding: 9px 11px 10px; gap: 4px; }
+    .nav-tabs { gap: 6px; padding: 7px 12px; }
+    .scroll-list { padding: 10px 12px calc(12px + env(safe-area-inset-bottom,0px)); gap: 10px; }
+    .card { padding: 12px; gap: 9px; }
+    .modal-body { padding: 12px 14px; gap: 10px; }
+    .modal-head { padding: 12px 14px 10px; }
+    .stat-tile { padding: 9px 10px; }
+    .pack-option-card { padding: 11px 13px; }
+    .backup-grid { gap: 8px; }
+    .field { gap: 5px; }
     .field { gap: 4px; }
     .field label { font-size: 10.5px; }
     .input, .textarea { padding: 8px 10px; font-size: 13px; border-radius: 9px; }
@@ -2569,11 +2582,11 @@
         </div>
       `;
       body.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
           ${txs.length ? txs.map(t => {
             const isDel = t.type === 'DELIVERY';
             return `
-              <div style="background-color:#000000;border:1px solid #1C372E;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="background-color:#000000;border:1px solid #1C372E;border-radius:13px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
                 <div style="min-width:0;">
                   <div style="font-size:13px;font-weight:700;color:${isDel ? '#EFDC9E' : '#7BE7BF'};">
                     ${isDel ? escapeHtml(t.packName) : 'Advance Deposit'}
@@ -2587,7 +2600,7 @@
                     <span class="${t.newBalance < 0 ? 'text-rose' : 'text-emerald'}" style="font-weight:700;">${formatEuro(t.newBalance, true)}</span>
                   </div>
                 </div>
-                <button class="btn btn-receipt" style="height:33px;font-size:12px;padding:0 11px;" onclick="openTransactionReceipt(${jsArg(t.id)})">Receipt</button>
+                <button class="btn btn-receipt" style="height:36px;font-size:12px;padding:0 11px;" onclick="openTransactionReceipt(${jsArg(t.id)})">Receipt</button>
               </div>
             `;
           }).join('') : `<div class="empty-state" style="padding:18px;">No activity yet.</div>`}
