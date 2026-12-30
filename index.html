@@ -1525,6 +1525,63 @@
       .kpi-grid, .nav-tabs, .sub-bar, .scroll-list { padding-left: 12px; padding-right: 12px; }
       .client-actions-left .btn { padding: 0 10px; }
     }
+
+    /* ============================================================
+       Compact density (2026-12-30, Maruf: "সব কিছু আর সামান্য কম্প্যাক্ট")
+       Slightly denser everywhere; touch targets stay ~36-42px.
+       ============================================================ */
+    :root { --radius-lg: 15px; --radius-md: 12px; --radius-sm: 10px; }
+    html, body { font-size: 13px; line-height: 1.38; }
+    .amoled-safe-frame { padding: calc(env(safe-area-inset-top,0px) + 4px) calc(env(safe-area-inset-right,0px) + 4px) calc(env(safe-area-inset-bottom,0px) + 4px) calc(env(safe-area-inset-left,0px) + 4px); }
+    .amoled-shell-frame { border-radius: 18px; }
+    .app-header { padding: 8px 12px; }
+    .brand-wrap { gap: 9px; }
+    .brand-logo { width: 36px; height: 36px; border-radius: 11px; }
+    .brand-title { font-size: 17.5px; }
+    .brand-sub { font-size: 10.5px; }
+    .icon-btn.cloud-btn { width: 38px; height: 38px; border-radius: 12px; }
+    .kpi-grid { gap: 8px; padding: 9px 12px 8px; }
+    .kpi-card { padding: 8px 10px 9px; gap: 5px; }
+    .kpi-label { font-size: 10px; }
+    .kpi-val { font-size: clamp(13px, 4vw, 15.5px); }
+    .nav-tabs { gap: 5px; padding: 7px 12px; }
+    .nav-tab { height: 34px; border-radius: 11px; font-size: 12px; }
+    .sub-bar { padding: 8px 12px; }
+    .packs-sub-title { font-size: 13.5px; }
+    .search-input { height: 34px; font-size: 12.5px; }
+    .logs-badge { height: 34px; }
+    .scroll-list { padding: 9px 12px calc(12px + env(safe-area-inset-bottom,0px)); gap: 8px; }
+    .btn { height: 35px; padding: 0 12px; border-radius: 11px; font-size: 12px; }
+    .icon-btn { width: 32px; height: 32px; border-radius: 10px; }
+    .card { padding: 11px; gap: 9px; }
+    .client-name { font-size: 14.5px; }
+    .uid-chip { padding: 3px 7px; }
+    .bal-pill { padding: 4px 10px; font-size: 11.5px; }
+    .client-actions-left .btn { height: 32px; padding: 0 11px; font-size: 11px; }
+    .pack-name { font-size: 15px; }
+    .pack-price-pill { padding: 4px 11px; font-size: 12px; }
+    .pack-actions .btn, .tx-btns .btn { height: 32px; }
+    .tx-client-line { font-size: 13.5px; }
+    .empty-state { padding: 28px 14px; font-size: 12.5px; }
+    .app-footer { padding: 7px 12px calc(7px + env(safe-area-inset-bottom,0px)); }
+    .modal-backdrop { padding: 12px; }
+    .modal-card { border-radius: 19px; }
+    .modal-head { padding: 12px 14px 10px; }
+    .modal-title { font-size: 15.5px; }
+    .modal-subtitle { font-size: 12px; }
+    .modal-body { padding: 12px 14px; gap: 10px; }
+    .modal-foot { padding: 4px 14px calc(12px + env(safe-area-inset-bottom,0px)); }
+    .modal-foot .btn { height: 38px; padding: 0 15px; font-size: 12.5px; }
+    .modal-foot.split { padding: 10px 14px calc(12px + env(safe-area-inset-bottom,0px)); gap: 9px; }
+    .field { gap: 5px; }
+    .input, .textarea { padding: 9px 11px; font-size: 13.5px; border-radius: 11px; }
+    .pack-option-card { padding: 10px 12px; }
+    .stat-tile { padding: 8px 9px; }
+    .png-frame { padding: 8px; }
+    #toast { bottom: calc(54px + env(safe-area-inset-bottom,0px)); padding: 8px 15px; font-size: 12px; }
+    @media (max-width: 380px) {
+      .kpi-grid, .nav-tabs, .sub-bar, .scroll-list { padding-left: 10px; padding-right: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -1924,8 +1981,9 @@
           <div id="driveStatus" role="status" aria-live="polite" style="font-size:12px;line-height:1.5;color:#BBF0D9;">Not connected</div>
           <div id="driveLastBackup" style="font-size:11.5px;color:#4B977D;">Last Drive backup: never</div>
           <div id="driveWebViewWarning" style="display:none;font-size:11.5px;line-height:1.5;color:#F4E7B3;border:1px solid var(--border-gold-modal);border-radius:11px;padding:9px 11px;">
-            Google sign-in may be blocked inside the app WebView. If Connect fails here, use Share Backup to save the JSON to Drive manually, or open
-            https://deanosmith555-beep.github.io/digital-hub/ in Chrome — but note Chrome keeps separate app data, so first Share/Export the backup from this app and Import it in Chrome before backing up from there.
+            Inside the app, Connect uses full-page Google sign-in (no popup). Sign-in lasts about 1 hour; after that, tap Connect again.
+            If Google still blocks sign-in here, use Share Backup, or open https://deanosmith555-beep.github.io/digital-hub/ in Chrome and add it to your home screen — but note Chrome keeps separate app data, so first Share/Export the backup from this app and Import it in Chrome before backing up from there.
+            <button type="button" class="btn btn-gold-outline" style="margin-top:8px;height:34px;border-radius:10px;padding:0 12px;" onclick="copyDriveSiteUrl()">Copy site URL for Chrome</button>
           </div>
           <div class="field">
             <label for="googleClientIdInput">Google Client ID</label>
@@ -3342,12 +3400,22 @@
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
     const DRIVE_BACKUP_FILE_NAME = 'digital_hub_backup.json';
     const DRIVE_MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+    /* WebView sign-in: GIS initTokenClient is popup-only (ux_mode:'redirect'
+       exists only on initCodeClient, which needs a server to exchange the
+       code). Inside the Android WebView the popup flow dies with Google's
+       400 malformed page, so the app uses Google's OAuth implicit redirect
+       (response_type=token) instead: full-page sign-in, token returned in
+       the URL fragment. This exact URI must be registered in Google Cloud
+       Console as an Authorized redirect URI. */
+    const DRIVE_REDIRECT_URI = 'https://deanosmith555-beep.github.io/digital-hub/';
+    const DRIVE_SITE_URL = DRIVE_REDIRECT_URI;
     const DRIVE_KEYS = {
       clientId: 'digital_hub_google_client_id',
       auto: 'digital_hub_drive_auto_backup',
       connected: 'digital_hub_drive_connected',
       lastBackup: 'digital_hub_drive_last_backup',
-      lastChange: 'digital_hub_drive_last_change'
+      lastChange: 'digital_hub_drive_last_change',
+      redirectPending: 'digital_hub_drive_redirect_pending'
     };
 
     let driveAccessToken = null;      /* memory only */
@@ -3446,7 +3514,9 @@
             ? 'Connected. Auto-backup is on.'
             : 'Connected. Auto-backup is off — use Backup Now.');
         } else if (wasDriveConnected()) {
-          setDriveStatus('Drive was connected before. Tap Backup Now to reconnect if needed.');
+          setDriveStatus(isLikelyWebView()
+            ? 'Drive was connected before. Tap Connect Google Drive to reconnect (app sign-in lasts about 1 hour).'
+            : 'Drive was connected before. Tap Backup Now to reconnect if needed.');
         } else {
           setDriveStatus('Not connected');
         }
@@ -3522,7 +3592,121 @@
       return type ? `Google sign-in failed: ${type}` : 'Google sign-in failed.';
     }
 
-    async function requestDriveToken(interactive) {
+
+    /* ---- WebView redirect sign-in (OAuth implicit flow) ---- */
+
+    function buildDriveRedirectAuthUrl(clientId, state) {
+      const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: DRIVE_REDIRECT_URI,
+        response_type: 'token',
+        scope: DRIVE_SCOPE,
+        state: state,
+        include_granted_scopes: 'true'
+      });
+      return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+    }
+
+    /* Parse an OAuth redirect response from a URL fragment (or query for
+       errors). Returns null when there is no OAuth response present. */
+    function parseDriveRedirectFragment(hash, search) {
+      const frag = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+      const query = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+      const get = (k) => frag.get(k) || query.get(k) || '';
+      const error = get('error');
+      const accessToken = get('access_token');
+      if (!error && !accessToken) return null;
+      if (error) {
+        return { error, errorDescription: get('error_description'), state: get('state') };
+      }
+      const expiresIn = Number(get('expires_in'));
+      if (!Number.isFinite(expiresIn) || expiresIn <= 0) {
+        return { error: 'expired_token', errorDescription: 'Google sign-in token was already expired.', state: get('state') };
+      }
+      const tokenType = get('token_type');
+      if (tokenType && tokenType.toLowerCase() !== 'bearer') {
+        return { error: 'invalid_token_type', errorDescription: `Unexpected token type: ${tokenType}`, state: get('state') };
+      }
+      return {
+        accessToken,
+        expiresIn,
+        scope: get('scope'),
+        tokenType: tokenType || 'Bearer',
+        state: get('state')
+      };
+    }
+
+    function startDriveRedirectConnect(intent) {
+      const clientId = getGoogleClientId();
+      const state = (window.crypto?.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+      driveStorageSet(DRIVE_KEYS.redirectPending, JSON.stringify({
+        state, intent: intent || 'connect', startedAt: Date.now()
+      }));
+      setDriveStatus('Opening Google sign-in…');
+      window.location.assign(buildDriveRedirectAuthUrl(clientId, state));
+    }
+
+    /* On return from Google, pick the token out of the URL fragment,
+       scrub it from the address bar/history, and continue the intent. */
+    function handleDriveRedirectReturn() {
+      const result = parseDriveRedirectFragment(window.location.hash, window.location.search);
+      if (!result) return false;
+      let pending = null;
+      try { pending = JSON.parse(driveStorageGet(DRIVE_KEYS.redirectPending) || 'null'); } catch (e) {}
+      driveStorageRemove(DRIVE_KEYS.redirectPending);
+      try {
+        const clean = window.location.pathname;
+        window.history.replaceState(null, '', clean);
+      } catch (e) {}
+      const stateOk = pending && pending.state && result.state === pending.state &&
+        (Date.now() - Number(pending.startedAt || 0)) < 15 * 60 * 1000;
+      if (!stateOk) {
+        setDriveStatus('Google sign-in response could not be verified. Tap Connect Google Drive to try again.');
+        showToast('Drive connect failed', 'rose');
+        renderDriveUI();
+        return true;
+      }
+      if (result.error) {
+        const msg = result.error === 'access_denied'
+          ? 'Google Drive access was denied.'
+          : `Google sign-in failed: ${result.errorDescription || result.error}. If this keeps happening inside the app, open the site in Chrome (copy the site URL from Backup) or use Share Backup.`;
+        setDriveStatus(msg);
+        showToast('Drive connect failed', 'rose');
+        renderDriveUI();
+        return true;
+      }
+      driveAccessToken = result.accessToken;
+      driveTokenExpiresAt = Date.now() + result.expiresIn * 1000;
+      driveStorageSet(DRIVE_KEYS.connected, '1');
+      setDriveStatus(isDriveAutoEnabled()
+        ? 'Connected. Auto-backup is on (app sign-in lasts about 1 hour).'
+        : 'Connected. Auto-backup is off — use Backup Now.');
+      showToast('Google Drive connected', 'emerald');
+      renderDriveUI();
+      const hasData = (state.clients?.length || 0) > 0 || (state.transactions?.length || 0) > 0;
+      if (pending.intent === 'restore') {
+        openBackupModal();
+        setDriveStatus('Connected. Tap Restore from Drive to continue.');
+        renderDriveUI();
+      } else if (hasData && (pending.intent === 'backup' || isDriveAutoEnabled())) {
+        /* Never auto-upload an empty ledger over a real Drive backup. */
+        scheduleDriveAutoBackup(500);
+      }
+      return true;
+    }
+
+    async function copyDriveSiteUrl() {
+      try {
+        await navigator.clipboard.writeText(DRIVE_SITE_URL);
+        showToast('Site URL copied — paste it in Chrome', 'emerald');
+      } catch (e) {
+        showToast(DRIVE_SITE_URL, 'gold');
+      }
+    }
+
+    async function requestDriveToken(interactive, intent) {
       if (hasValidDriveToken()) return driveAccessToken;
       const clientId = getGoogleClientId();
       if (!clientId) throw new Error('Add your Google Client ID in Backup first.');
@@ -3530,6 +3714,17 @@
         throw new Error('That does not look like a Google Client ID (should end with .apps.googleusercontent.com).');
       }
       if (navigator.onLine === false) throw new Error('You are offline. Connect to the internet and try again.');
+      if (isLikelyWebView()) {
+        if (!interactive) {
+          /* No silent popup in the WebView: it fails with Google's 400
+             page. Auto-backup simply waits for the next manual Connect. */
+          throw new Error('Google sign-in expired in the app — tap Connect Google Drive to reconnect (sign-in lasts about 1 hour).');
+        }
+        startDriveRedirectConnect(intent || 'connect');
+        /* Page is navigating to Google; this promise intentionally
+           never settles in this page load. */
+        return new Promise(() => {});
+      }
       await loadGis();
 
       if (!driveTokenClient || driveTokenClientId !== clientId) {
@@ -3734,7 +3929,7 @@
       setDriveStatus('Connecting to Google Drive…');
       renderDriveUI();
       try {
-        await requestDriveToken(true);
+        await requestDriveToken(true, 'connect');
         setDriveStatus(isDriveAutoEnabled()
           ? 'Connected. Auto-backup is on.'
           : 'Connected. Auto-backup is off — use Backup Now.');
@@ -3745,7 +3940,7 @@
       } catch (e) {
         const msg = e?.message || 'Google Drive connection failed.';
         setDriveStatus(isLikelyWebView()
-          ? `${msg} (Tip: Google sign-in is often blocked in app WebViews — Share Backup always works.)`
+          ? `${msg} (Tip: if Google blocks sign-in inside the app, open the site in Chrome or use Share Backup.)`
           : msg);
         showToast('Drive connect failed', 'rose');
       } finally {
@@ -3773,7 +3968,7 @@
       if (interactive) setDriveStatus('Backing up to Google Drive…');
       renderDriveUI();
       try {
-        const token = await requestDriveToken(interactive);
+        const token = await requestDriveToken(interactive, 'backup');
         const content = JSON.stringify(buildBackupPayload(), null, 2);
         await uploadDriveBackup(token, content);
         const now = Date.now();
@@ -3814,7 +4009,7 @@
       setDriveStatus('Looking for your Drive backup…');
       renderDriveUI();
       try {
-        const token = await requestDriveToken(true);
+        const token = await requestDriveToken(true, 'restore');
         const file = await findDriveBackupFile(token);
         if (!file) {
           setDriveStatus('No Drive backup found yet. Tap Backup Now to create the first one.');
@@ -3872,6 +4067,11 @@
     function scheduleDriveAutoBackup(delayMs = 10000) {
       if (driveSuppressAuto) return;
       if (!isDriveAutoEnabled() || !wasDriveConnected() || !getGoogleClientId()) return;
+      if (isLikelyWebView() && !hasValidDriveToken()) {
+        setDriveStatus('Auto-backup is waiting: tap Connect Google Drive to reconnect (app sign-in lasts about 1 hour).');
+        renderDriveUI();
+        return;
+      }
       clearTimeout(driveAutoTimer);
       driveAutoTimer = setTimeout(() => {
         /* Silent only: never pop a sign-in from a background change. */
@@ -3881,7 +4081,18 @@
 
     function driveInitOnOpen() {
       driveSuppressAuto = false;
+      const returnedFromGoogle = handleDriveRedirectReturn();
       renderDriveUI();
+      if (returnedFromGoogle) {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && driveAutoTimer &&
+              hasValidDriveToken() && isDriveAutoEnabled()) {
+            clearTimeout(driveAutoTimer);
+            backupToDrive({ interactive: false });
+          }
+        });
+        return;
+      }
       const lastChange = Number(driveStorageGet(DRIVE_KEYS.lastChange) || 0);
       const lastBackup = Number(driveStorageGet(DRIVE_KEYS.lastBackup) || 0);
       if (isDriveAutoEnabled() && wasDriveConnected() && getGoogleClientId() &&
