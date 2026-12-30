@@ -1630,6 +1630,10 @@
     .modal-head, .modal-foot { flex: none; position: relative; z-index: 2; background: #0B0D12; }
     .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .profile-details { flex: none; position: relative; z-index: 2; background: #0B0D12; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    /* Player Profile: same fixed size for every profile (Maruf feedback).
+       Header + details locked; history fills the rest (~2 cards visible) and scrolls. */
+    #clientProfileModal .modal-card { height: min(560px, 94dvh); max-height: 94dvh; }
+    #clientProfileBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
     /* Balanced density: moderate font/icons, comfortable gaps (Maruf feedback) */
     html, body { font-size: 13px; line-height: 1.4; }
     .kpi-grid { gap: 8px; padding: 9px 12px 8px; }
