@@ -1582,6 +1582,61 @@
     @media (max-width: 380px) {
       .kpi-grid, .nav-tabs, .sub-bar, .scroll-list { padding-left: 10px; padding-right: 10px; }
     }
+
+    /* Extra compact (2026-12-30, Maruf: no big things) */
+    :root { --radius-lg: 13px; --radius-md: 10px; --radius-sm: 8px; }
+    html, body { font-size: 12.5px; line-height: 1.32; }
+    .app-header { padding: 6px 10px; }
+    .brand-wrap { gap: 7px; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 9px; }
+    .brand-title { font-size: 16px; }
+    .brand-sub { font-size: 10px; }
+    .icon-btn.cloud-btn { width: 36px; height: 36px; border-radius: 10px; }
+    .kpi-grid { gap: 6px; padding: 7px 10px 6px; }
+    .kpi-card { padding: 6px 8px 7px; gap: 3px; }
+    .kpi-label { font-size: 9.5px; }
+    .kpi-val { font-size: clamp(12.5px, 3.8vw, 14.5px); }
+    .nav-tabs { gap: 4px; padding: 5px 10px; }
+    .nav-tab { height: 32px; border-radius: 9px; font-size: 11.5px; }
+    .sub-bar { padding: 6px 10px; }
+    .packs-sub-title { font-size: 12.5px; }
+    .search-input { height: 32px; font-size: 12px; }
+    .logs-badge { height: 32px; }
+    .scroll-list { padding: 7px 10px calc(10px + env(safe-area-inset-bottom,0px)); gap: 6px; }
+    .btn { height: 36px; padding: 0 10px; border-radius: 9px; font-size: 11.5px; }
+    .icon-btn { width: 30px; height: 30px; border-radius: 8px; }
+    .card { padding: 9px; gap: 7px; }
+    .client-name { font-size: 13.5px; }
+    .uid-chip { padding: 2px 6px; font-size: 11px; }
+    .bal-pill { padding: 3px 8px; font-size: 11px; }
+    .client-actions-left .btn { height: 32px; padding: 0 9px; font-size: 10.5px; }
+    .pack-name { font-size: 14px; }
+    .pack-price-pill { padding: 3px 9px; font-size: 11.5px; }
+    .pack-actions .btn, .tx-btns .btn { height: 32px; }
+    .tx-client-line { font-size: 13px; }
+    .empty-state { padding: 20px 12px; font-size: 12px; }
+    .app-footer { padding: 5px 10px calc(5px + env(safe-area-inset-bottom,0px)); font-size: 11px; }
+    .modal-backdrop { padding: 10px; }
+    .modal-card { border-radius: 16px; }
+    .modal-head { padding: 10px 12px 8px; }
+    .modal-title { font-size: 14.5px; }
+    .modal-subtitle { font-size: 11.5px; }
+    .modal-body { padding: 10px 12px; gap: 8px; }
+    .modal-foot { padding: 3px 12px calc(10px + env(safe-area-inset-bottom,0px)); }
+    .modal-foot .btn { height: 36px; padding: 0 12px; font-size: 12px; }
+    .modal-foot.split { padding: 8px 12px calc(10px + env(safe-area-inset-bottom,0px)); gap: 7px; }
+    .field { gap: 4px; }
+    .field label { font-size: 10.5px; }
+    .input, .textarea { padding: 8px 10px; font-size: 13px; border-radius: 9px; }
+    .pack-option-card { padding: 8px 10px; }
+    .stat-tile { padding: 6px 8px; }
+    .png-frame { padding: 6px; }
+    .backup-grid { gap: 6px; }
+    .divider { margin: 2px 0; }
+    #toast { bottom: calc(48px + env(safe-area-inset-bottom,0px)); padding: 7px 13px; font-size: 11.5px; }
+    @media (max-width: 380px) {
+      .kpi-grid, .nav-tabs, .sub-bar, .scroll-list { padding-left: 8px; padding-right: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -1775,7 +1830,7 @@
       <div class="modal-head">
         <div>
           <div class="modal-title">Player Profile</div>
-          <div id="profileSubHeader" class="modal-subtitle">Client Account Overview</div>
+          <div id="profileSubHeader" class="modal-subtitle"></div>
         </div>
         <button class="icon-btn modal-close" onclick="closeModal('clientProfileModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
@@ -1870,7 +1925,7 @@
       <div class="modal-head elevated">
         <div>
           <div class="modal-title">Select Pack to Deliver</div>
-          <div class="modal-subtitle muted">Tap a pack below to select immediately</div>
+          
         </div>
         <button class="icon-btn modal-close" onclick="closeModal('packPickerPopupModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
@@ -1923,7 +1978,7 @@
       <div class="modal-head">
         <div style="min-width:0;">
           <div id="receiptModalTitle" class="modal-title">Receipt</div>
-          <div id="receiptModalSub" class="modal-subtitle muted">1080px HD PNG</div>
+          <div id="receiptModalSub" class="modal-subtitle muted"></div>
         </div>
         <button class="icon-btn modal-close" onclick="closeModal('receiptModal')" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
@@ -1935,11 +1990,11 @@
         </div>
       </div>
       <div class="modal-foot split">
-        <button class="btn btn-gold-solid" style="width:100%;height:44px;border-radius:13px;" onclick="shareGeneratedPNG()">
+        <button class="btn btn-gold-solid" style="width:100%;height:38px;border-radius:10px;" onclick="shareGeneratedPNG()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
           Share PNG
         </button>
-        <button class="btn btn-dark-emerald" style="width:100%;height:44px;border-radius:13px;" onclick="downloadGeneratedPNG()">
+        <button class="btn btn-dark-emerald" style="width:100%;height:38px;border-radius:10px;" onclick="downloadGeneratedPNG()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
           Save PNG
         </button>
@@ -1958,17 +2013,17 @@
       </div>
       <div class="modal-body">
         <div class="backup-grid">
-          <button class="btn btn-amoled-emerald" style="width:100%;height:44px;border-radius:13px;" onclick="exportBackupJSON()">
+          <button class="btn btn-amoled-emerald" style="width:100%;height:36px;border-radius:10px;" onclick="exportBackupJSON()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             Export JSON
           </button>
-          <button class="btn btn-gold-solid" style="width:100%;height:44px;border-radius:13px;" onclick="document.getElementById('importFileInput').click()">
+          <button class="btn btn-gold-solid" style="width:100%;height:36px;border-radius:10px;" onclick="document.getElementById('importFileInput').click()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#08090D" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             Import JSON
           </button>
         </div>
         <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
-        <button class="btn btn-dark-emerald" style="width:100%;height:42px;border-radius:13px;" onclick="shareBackupJSON()">
+        <button class="btn btn-dark-emerald" style="width:100%;height:36px;border-radius:10px;" onclick="shareBackupJSON()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
           Share Backup
         </button>
@@ -1976,48 +2031,37 @@
         <div class="divider"></div>
 
         <!-- Google Drive auto-backup (private appDataFolder) -->
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:13px;font-weight:700;color:#EFDC9E;">Google Drive Backup</div>
-          <div id="driveStatus" role="status" aria-live="polite" style="font-size:12px;line-height:1.5;color:#BBF0D9;">Not connected</div>
-          <div id="driveLastBackup" style="font-size:11.5px;color:#4B977D;">Last Drive backup: never</div>
-          <div id="driveWebViewWarning" style="display:none;font-size:11.5px;line-height:1.5;color:#F4E7B3;border:1px solid var(--border-gold-modal);border-radius:11px;padding:9px 11px;">
-            Inside the app, Connect uses full-page Google sign-in (no popup). Sign-in lasts about 1 hour; after that, tap Connect again.
-            If Google still blocks sign-in here, use Share Backup, or open https://deanosmith555-beep.github.io/digital-hub/ in Chrome and add it to your home screen — but note Chrome keeps separate app data, so first Share/Export the backup from this app and Import it in Chrome before backing up from there.
-            <button type="button" class="btn btn-gold-outline" style="margin-top:8px;height:34px;border-radius:10px;padding:0 12px;" onclick="copyDriveSiteUrl()">Copy site URL for Chrome</button>
-          </div>
-          <div class="field">
-            <label for="googleClientIdInput">Google Client ID</label>
-            <input id="googleClientIdInput" class="input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
-                   placeholder="xxxx.apps.googleusercontent.com" oninput="saveGoogleClientId(this.value)" />
-          </div>
-          <div style="font-size:11px;line-height:1.45;color:#4B977D;">
-            Client ID is a public identifier, not a secret — it is safe to save here. Never enter a client secret.
-            Backup goes to Drive's private app folder (appDataFolder), not your visible Drive files.
-          </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:12px;font-weight:700;color:#EFDC9E;">Google Drive Backup</div>
+          <div id="driveStatus" role="status" aria-live="polite" style="font-size:11.5px;line-height:1.35;color:#BBF0D9;">Not connected</div>
+          <div id="driveLastBackup" style="font-size:11px;color:#4B977D;">Last backup: never</div>
+          <details style="font-size:11px;color:#4B977D;"><summary style="cursor:pointer;">Advanced</summary>
+            <input id="googleClientIdInput" class="input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Google Client ID" oninput="saveGoogleClientId(this.value)" style="margin-top:6px;" />
+          </details>
           <div class="backup-grid">
-            <button id="driveConnectBtn" class="btn btn-amoled-emerald" style="width:100%;height:42px;border-radius:13px;" onclick="connectGoogleDrive()">Connect Google Drive</button>
-            <button id="driveBackupBtn" class="btn btn-gold-solid" style="width:100%;height:42px;border-radius:13px;" onclick="backupToDriveNow()">Backup Now</button>
-            <button id="driveRestoreBtn" class="btn btn-dark-emerald" style="width:100%;height:42px;border-radius:13px;" onclick="restoreFromDrive()">Restore from Drive</button>
-            <button id="driveDisconnectBtn" class="btn btn-rose" style="width:100%;height:42px;border-radius:13px;" onclick="disconnectGoogleDrive()">Disconnect</button>
+            <button id="driveConnectBtn" class="btn btn-amoled-emerald" style="width:100%;height:36px;border-radius:10px;" onclick="connectGoogleDrive()">Connect</button>
+            <button id="driveBackupBtn" class="btn btn-gold-solid" style="width:100%;height:36px;border-radius:10px;" onclick="backupToDriveNow()">Backup Now</button>
+            <button id="driveRestoreBtn" class="btn btn-dark-emerald" style="width:100%;height:36px;border-radius:10px;" onclick="restoreFromDrive()">Restore</button>
+            <button id="driveDisconnectBtn" class="btn btn-rose" style="width:100%;height:36px;border-radius:10px;" onclick="disconnectGoogleDrive()">Disconnect</button>
           </div>
-          <label for="driveAutoToggle" style="display:flex;align-items:center;gap:9px;font-size:12.5px;color:#BBF0D9;cursor:pointer;">
-            <input id="driveAutoToggle" type="checkbox" onchange="saveDriveAutoToggle(this.checked)" style="width:18px;height:18px;accent-color:#34D399;" />
-            Auto-backup to Drive after data changes
+          <label for="driveAutoToggle" style="display:flex;align-items:center;gap:7px;font-size:12px;color:#BBF0D9;cursor:pointer;">
+            <input id="driveAutoToggle" type="checkbox" onchange="saveDriveAutoToggle(this.checked)" style="width:16px;height:16px;accent-color:#34D399;" />
+            Auto-backup
           </label>
         </div>
 
         <div class="divider"></div>
 
-        <button class="btn btn-dark-emerald" style="width:100%;height:42px;border-radius:13px;" onclick="updateAppInPlace()">
+        <button class="btn btn-dark-emerald" style="width:100%;height:36px;border-radius:10px;" onclick="updateAppInPlace()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
-          Update App (Keep Data)
+          Update App
         </button>
-        <button class="btn btn-gold-outline" style="width:100%;height:42px;border-radius:13px;" onclick="toggleHtmlUpdater()">
+        <button class="btn btn-gold-outline" style="width:100%;height:36px;border-radius:10px;" onclick="toggleHtmlUpdater()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
           Apply New HTML Code
         </button>
 
-        <div id="htmlUpdaterBox" style="display:none;flex-direction:column;gap:8px;padding-top:4px;">
+        <div id="htmlUpdaterBox" style="display:none;flex-direction:column;gap:6px;padding-top:4px;">
           <button class="btn btn-amoled-emerald" style="width:100%;" onclick="document.getElementById('htmlFileInput').click()">Select Updated .html File</button>
           <input id="htmlFileInput" type="file" accept=".html,text/html" style="display:none;" onchange="loadHtmlUpdateFile(event)" />
           <textarea id="htmlCodePaste" class="textarea" placeholder="Or paste full updated index.html code here..."></textarea>
@@ -3486,15 +3530,15 @@
       const lastEl = document.getElementById('driveLastBackup');
       if (lastEl) {
         lastEl.textContent = last
-          ? `Last Drive backup: ${formatUTC(new Date(last))}`
-          : 'Last Drive backup: never';
+          ? `Last backup: ${formatUTC(new Date(last))}`
+          : 'Last backup: never';
       }
 
       const connectBtn = document.getElementById('driveConnectBtn');
       if (connectBtn) {
         connectBtn.textContent = hasValidDriveToken()
           ? 'Connected ✓'
-          : (wasDriveConnected() ? 'Reconnect Google Drive' : 'Connect Google Drive');
+          : (wasDriveConnected() ? 'Reconnect' : 'Connect');
         connectBtn.disabled = driveBusy;
       }
       const backupBtn = document.getElementById('driveBackupBtn');
@@ -3508,15 +3552,15 @@
 
       if (!driveStatusText) {
         if (!getGoogleClientId()) {
-          setDriveStatus('Add your Google Client ID above, then tap Connect Google Drive.');
+          setDriveStatus('Tap Connect.');
         } else if (hasValidDriveToken()) {
           setDriveStatus(isDriveAutoEnabled()
-            ? 'Connected. Auto-backup is on.'
-            : 'Connected. Auto-backup is off — use Backup Now.');
+            ? 'Connected · Auto-backup on'
+            : 'Connected · Auto-backup off');
         } else if (wasDriveConnected()) {
           setDriveStatus(isLikelyWebView()
-            ? 'Drive was connected before. Tap Connect Google Drive to reconnect (app sign-in lasts about 1 hour).'
-            : 'Drive was connected before. Tap Backup Now to reconnect if needed.');
+            ? 'Tap Connect to reconnect.'
+            : 'Tap Backup Now to reconnect.');
         } else {
           setDriveStatus('Not connected');
         }
@@ -3663,7 +3707,7 @@
       const stateOk = pending && pending.state && result.state === pending.state &&
         (Date.now() - Number(pending.startedAt || 0)) < 15 * 60 * 1000;
       if (!stateOk) {
-        setDriveStatus('Google sign-in response could not be verified. Tap Connect Google Drive to try again.');
+        setDriveStatus('Sign-in failed. Tap Connect again.');
         showToast('Drive connect failed', 'rose');
         renderDriveUI();
         return true;
@@ -3681,14 +3725,14 @@
       driveTokenExpiresAt = Date.now() + result.expiresIn * 1000;
       driveStorageSet(DRIVE_KEYS.connected, '1');
       setDriveStatus(isDriveAutoEnabled()
-        ? 'Connected. Auto-backup is on (app sign-in lasts about 1 hour).'
-        : 'Connected. Auto-backup is off — use Backup Now.');
+        ? 'Connected · Auto-backup on'
+        : 'Connected · Auto-backup off');
       showToast('Google Drive connected', 'emerald');
       renderDriveUI();
       const hasData = (state.clients?.length || 0) > 0 || (state.transactions?.length || 0) > 0;
       if (pending.intent === 'restore') {
         openBackupModal();
-        setDriveStatus('Connected. Tap Restore from Drive to continue.');
+        setDriveStatus('Connected. Tap Restore.');
         renderDriveUI();
       } else if (hasData && (pending.intent === 'backup' || isDriveAutoEnabled())) {
         /* Never auto-upload an empty ledger over a real Drive backup. */
@@ -3718,7 +3762,7 @@
         if (!interactive) {
           /* No silent popup in the WebView: it fails with Google's 400
              page. Auto-backup simply waits for the next manual Connect. */
-          throw new Error('Google sign-in expired in the app — tap Connect Google Drive to reconnect (sign-in lasts about 1 hour).');
+          throw new Error('Google sign-in expired in the app — tap Connect to reconnect (sign-in lasts about 1 hour).');
         }
         startDriveRedirectConnect(intent || 'connect');
         /* Page is navigating to Google; this promise intentionally
@@ -3926,13 +3970,13 @@
     async function connectGoogleDrive() {
       if (driveBusy) return;
       driveBusy = true;
-      setDriveStatus('Connecting to Google Drive…');
+      setDriveStatus('Connecting…');
       renderDriveUI();
       try {
         await requestDriveToken(true, 'connect');
         setDriveStatus(isDriveAutoEnabled()
-          ? 'Connected. Auto-backup is on.'
-          : 'Connected. Auto-backup is off — use Backup Now.');
+          ? 'Connected · Auto-backup on'
+          : 'Connected · Auto-backup off');
         showToast('Google Drive connected', 'emerald');
         driveBusy = false;
         renderDriveUI();
@@ -3954,18 +3998,18 @@
       if (driveBusy) return false;
       if (!getGoogleClientId()) {
         if (interactive) {
-          setDriveStatus('Add your Google Client ID above, then tap Connect Google Drive.');
+          setDriveStatus('Tap Connect.');
           showToast('Add Google Client ID first', 'rose');
         }
         return false;
       }
       if (navigator.onLine === false) {
-        setDriveStatus('Offline — Drive backup will retry after the next change when you are back online.');
+        setDriveStatus('Offline. Will retry later.');
         if (interactive) showToast('Offline — cannot backup to Drive', 'rose');
         return false;
       }
       driveBusy = true;
-      if (interactive) setDriveStatus('Backing up to Google Drive…');
+      if (interactive) setDriveStatus('Backing up…');
       renderDriveUI();
       try {
         const token = await requestDriveToken(interactive, 'backup');
@@ -3977,8 +4021,8 @@
           driveStorageSet(DRIVE_KEYS.lastChange, String(now));
         }
         setDriveStatus(isDriveAutoEnabled()
-          ? 'Connected. Auto-backup is on. Last backup succeeded.'
-          : 'Connected. Last backup succeeded.');
+          ? 'Connected · Backup done ✓'
+          : 'Connected · Backup done ✓');
         if (interactive) showToast('Backed up to Google Drive', 'emerald');
         return true;
       } catch (e) {
@@ -4001,24 +4045,24 @@
     async function restoreFromDrive() {
       if (driveBusy) return;
       if (!getGoogleClientId()) {
-        setDriveStatus('Add your Google Client ID above, then tap Connect Google Drive.');
+        setDriveStatus('Tap Connect.');
         showToast('Add Google Client ID first', 'rose');
         return;
       }
       driveBusy = true;
-      setDriveStatus('Looking for your Drive backup…');
+      setDriveStatus('Looking for backup…');
       renderDriveUI();
       try {
         const token = await requestDriveToken(true, 'restore');
         const file = await findDriveBackupFile(token);
         if (!file) {
-          setDriveStatus('No Drive backup found yet. Tap Backup Now to create the first one.');
+          setDriveStatus('No backup yet. Tap Backup Now.');
           showToast('No Drive backup found', 'rose');
           return;
         }
         const text = await downloadDriveBackup(token, file);
         const incoming = parseAndValidateBackup(text, 'Drive backup');
-        setDriveStatus('Drive backup found. Confirm to restore it.');
+        setDriveStatus('Backup found. Confirm restore.');
         /* Applying the restore is not a new local change to re-upload:
            local data will equal the Drive copy. */
         confirmApplyBackup(incoming, 'Restore from Drive', () => {
@@ -4026,7 +4070,7 @@
           driveStorageSet(DRIVE_KEYS.lastBackup, String(stamp));
           driveStorageSet(DRIVE_KEYS.lastChange, String(stamp));
           clearTimeout(driveAutoTimer);
-          setDriveStatus('Restored from Google Drive.');
+          setDriveStatus('Restored ✓');
           showToast('Restored from Google Drive', 'emerald');
           renderDriveUI();
         });
@@ -4045,7 +4089,7 @@
       driveTokenExpiresAt = 0;
       driveStorageSet(DRIVE_KEYS.connected, '0');
       clearTimeout(driveAutoTimer);
-      setDriveStatus('Disconnected from Google Drive. Your Drive backup file is kept.');
+      setDriveStatus('Disconnected.');
       showToast('Google Drive disconnected', 'gold');
       renderDriveUI();
       if (token) {
@@ -4068,7 +4112,7 @@
       if (driveSuppressAuto) return;
       if (!isDriveAutoEnabled() || !wasDriveConnected() || !getGoogleClientId()) return;
       if (isLikelyWebView() && !hasValidDriveToken()) {
-        setDriveStatus('Auto-backup is waiting: tap Connect Google Drive to reconnect (app sign-in lasts about 1 hour).');
+        setDriveStatus('Auto-backup paused. Tap Connect.');
         renderDriveUI();
         return;
       }
